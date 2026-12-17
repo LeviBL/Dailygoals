@@ -1,0 +1,38 @@
+import { useState } from 'react';
+import { Crosshair, RotateCcw, Share2, Trophy } from 'lucide-react';
+import { dayLabel, outcomeGlyph, outcomeLabel, type ShotResult } from '@/lib/daily-goals';
+
+export function GoalScorecard({ day, results, practice }: { day: string; results: ShotResult[]; practice: () => void }) {
+  const [copyStatus, setCopyStatus] = useState('');
+  const total = results.reduce((sum, shot) => sum + shot.points, 0);
+  const hits = results.filter(shot => shot.kind === 'target').length;
+  const accuracy = Math.round(hits / 7 * 100);
+  const shareText = `Daily Goals · ${dayLabel(day)} UTC\n${total}/700 points · ${hits}/7 targets · ${accuracy}% accuracy\n${results.map(shot => outcomeGlyph[shot.kind]).join(' ')}`;
+  async function share() {
+    try {
+      if (navigator.share) await navigator.share({ title: 'Daily Goals', text: shareText });
+      else await navigator.clipboard.writeText(shareText);
+      setCopyStatus(navigator.share ? 'Score shared.' : 'Score copied to clipboard.');
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) setCopyStatus('manual');
+    }
+  }
+  return (
+    <section className="dg-scorecard rounded-2xl" aria-labelledby="score-title">
+      <div className="dg-trophy"><Trophy size={23}/></div>
+      <p className="dg-kicker">DAILY GOALS / {dayLabel(day)} UTC</p>
+      <h2 id="score-title">Full time.</h2>
+      <div className="dg-score-number">{total}<span> / 700</span></div>
+      <p className="dg-kicker">TOTAL SCORE</p>
+      <div className="dg-score-stats"><span><Crosshair size={16}/> <strong>{hits}/7</strong> targets hit</span><span><strong>{accuracy}%</strong> target accuracy</span></div>
+      <ol className="dg-score-attempts" aria-label="All seven shot results">
+        {results.map((shot, i) => <li key={i} data-result={shot.kind} aria-label={`Shot ${i + 1}: ${outcomeLabel[shot.kind]}, ${shot.points} points`}><small>0{i + 1}</small><span aria-hidden="true">{outcomeGlyph[shot.kind]}</span><strong>{shot.points}</strong></li>)}
+      </ol>
+      <div className="flex flex-wrap justify-center gap-2">
+        <button className="dg-action" onClick={share}><Share2 size={16}/> Share score</button>
+        <button className="dg-outline" onClick={practice}><RotateCcw size={16}/> Play practice</button>
+      </div>
+      {copyStatus === 'manual' ? <textarea className="dg-share-text" aria-label="Copy your score" readOnly value={shareText} onFocus={e => e.currentTarget.select()}/> : <p className="dg-share-status" role="status">{copyStatus || 'Come back at midnight UTC for a fresh challenge.'}</p>}
+    </section>
+  );
+}
