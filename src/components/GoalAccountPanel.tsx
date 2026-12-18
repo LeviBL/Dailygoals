@@ -117,14 +117,14 @@ export function GoalAccountPanel({ client, user }: { client: SupabaseClient; use
         <h2 id="daily-score-history-title">Daily score history</h2>
         {visibleScores.length > 0 ? (
           <ul id="daily-score-history" className="divide-y divide-[var(--dg-line)] rounded-xl border border-[var(--dg-line)] bg-[var(--dg-paper)]">
-            {visibleScores.map(({ day, score }) => (
+            {visibleScores.map(({ day, score, isToday }) => (
               <li key={day} className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm">
-                <time dateTime={day} className="text-[var(--dg-muted)]">{dayLabel(day)}</time>
+                <span className="text-[var(--dg-muted)]"><time dateTime={day}>{dayLabel(day)}</time>{isToday && ' · Today'}</span>
                 <span className="shrink-0 font-bold tabular-nums">{score}<span className="font-normal text-[var(--dg-muted)]"> / 700</span></span>
               </li>
             ))}
           </ul>
-        ) : <p className="text-sm text-[var(--dg-muted)]">No completed daily rounds from previous days on this browser.</p>}
+        ) : <p className="text-sm text-[var(--dg-muted)]">No completed daily rounds on this browser yet.</p>}
         {stats.history.length > recentScoreCount && (
           <Button type="button" variant="outline" aria-expanded={showAllScores} aria-controls="daily-score-history" onClick={() => setShowAllScores(open => !open)} className="mt-3 rounded-xl border-[var(--dg-line)] bg-[var(--dg-card)] font-bold hover:bg-[var(--dg-paper)] hover:text-[var(--dg-ink)]">
             {showAllScores ? 'Show fewer scores' : `Show all ${stats.history.length} scores`} <ChevronDown aria-hidden="true" className={showAllScores ? 'rotate-180' : undefined}/>

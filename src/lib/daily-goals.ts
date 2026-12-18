@@ -130,8 +130,7 @@ export function readDailyStats(today = challengeDay()) {
     cursor -= 86_400_000;
   }
 
-  const history = Array.from(completed, ([day, score]) => ({ day, score }))
-    .filter(({ day }) => day < today)
+  const history = Array.from(completed, ([day, score]) => ({ day, score, isToday: day === today }))
     .sort((a, b) => b.day.localeCompare(a.day));
   const round = readScore(today);
   return { streak, best, todayScore: round.length ? points(round) : null, shotsToday: round.length, history };
