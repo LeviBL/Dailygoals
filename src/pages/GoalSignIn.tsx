@@ -10,7 +10,7 @@ export default function GoalSignIn() {
         <article className="dg-launch-document dg-launch-account">
           <p className="dg-launch-kicker"><LockKeyhole size={15}/> ACCOUNT</p>
           <h1>Sign <em>in.</em></h1>
-          <p className="dg-launch-lead">Accounts aren’t available yet. You can play as a guest, and today’s score stays in this browser.</p>
+          <p className="dg-launch-lead">Sign-in and ranked standings are on the way. You can still play as a guest.</p>
           <Link to="/play" className="dg-launch-play">{fromPlay ? 'Back to your scorecard' : 'Play as a guest'} <ArrowRight size={17}/></Link>
           <Link to="/" className="dg-launch-about"><ArrowLeft size={16}/> Back to welcome</Link>
         </article>

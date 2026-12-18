@@ -1,9 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+  "routes": [
+    { "handle": "filesystem" },
+    { "src": "/(about|archive|contact|faq|guides|how-to-play|levels|play|privacy|sign-in|strategy-guide|terms)/?", "dest": "/$1/index.html" },
+    { "src": "/(.*)", "dest": "/app.html" }
   ]
 }

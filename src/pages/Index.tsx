@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, Navigate, useParams } from 'react-router-dom';
+import { GoalHomeFooter } from '@/components/GoalHomeFooter';
+import { GoalLevelResult } from '@/components/GoalLevelResult';
+import { levelCount, levelGoal, levelRoundId, levelShots, saveLevelBest, unlockedLevel } from '@/lib/goal-levels';
 import { GoalBrand } from '@/components/GoalBrand';
-import { ArrowDownUp, ArrowLeft, ArrowRight, AudioLines, CalendarDays, CircleHelp, Crosshair, Goal, MoveHorizontal, Play, Ruler, Sparkles, Volume2, VolumeX, Wind, Zap } from 'lucide-react';
+import { ArrowDownUp, ArrowLeft, ArrowRight, AudioLines, CalendarDays, CircleHelp, Crosshair, MoveHorizontal, Play, Ruler, Sparkles, Volume2, VolumeX, Wind, Zap } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { GoalPitch } from '@/components/GoalPitch';
 import { GoalScorecard } from '@/components/GoalScorecard';
 import { GoalLeaderboard } from '@/components/GoalLeaderboard';
-import { challengeDay, dailyShots, dayLabel, powerWindow, practiceShot, readScore, saveAttempt, shotLabel, targetRings, type Phase, type ShotResult } from '@/lib/daily-goals';
+import { challengeDay, clearRound, dailyShots, dayLabel, powerWindow, practiceShot, readScore, saveAttempt, shotLabel, targetRings, type Phase, type ShotResult } from '@/lib/daily-goals';
 import { useGoalShot } from '@/lib/use-goal-shot';
 import './daily-goals.css';
 
@@ -21,39 +25,54 @@ function Instructions() {
   return <ol className="dg-instructions">{steps.map((step, i) => <li key={step.label}><span className="dg-instruction-icon"><step.icon size={18}/></span><div><strong>{i + 1}. {step.label}</strong><p>{step.detail}</p></div></li>)}</ol>;
 }
 
-function DailyGame({ day }: { day: string }) {
-  const [results, setResults] = useState(() => readScore(day));
+function ShotRound({ day, level }: { day: string; level?: number }) {
+  const roundId = level ? levelRoundId(level) : day;
+  const [results, setResults] = useState(() => readScore(roundId));
   const [shotIndex, setShotIndex] = useState(results.length);
-  const [mode, setMode] = useState<'daily' | 'score' | 'practice'>(() => results.length >= 7 ? 'score' : 'daily');
+  const [mode, setMode] = useState<'round' | 'score' | 'practice'>(() => results.length >= 7 ? 'score' : 'round');
   const [practiceConditions, setPracticeConditions] = useState(practiceShot);
   const [practiceIndex, setPracticeIndex] = useState(1);
   const [muted, setMuted] = useState(false);
   const [help, setHelp] = useState(false);
-  const daily = useMemo(() => dailyShots(day), [day]);
-  const conditions = mode === 'practice' ? practiceConditions : daily[Math.min(shotIndex, 6)];
+  const shots = useMemo(() => level ? levelShots(level) : dailyShots(day), [day, level]);
+  const conditions = mode === 'practice' ? practiceConditions : shots[Math.min(shotIndex, 6)];
   const game = useGoalShot(conditions, muted, (shot: ShotResult) => {
-    if (mode === 'daily') setResults(saveAttempt(day, results, shot));
+    if (mode !== 'round') return;
+    const saved = saveAttempt(roundId, results, shot);
+    if (level && saved.length === 7) saveLevelBest(level, saved);
+    setResults(saved);
   });
   const { phase } = game;
   const total = results.reduce((sum, shot) => sum + shot.points, 0);
-  const last = shotIndex === 6 && mode === 'daily';
+  const last = shotIndex === 6 && mode === 'round';
+  const retry = () => {
+    clearRound(roundId);
+    setResults([]);
+    setShotIndex(0);
+    setMode('round');
+    game.reset();
+  };
   const next = () => {
     if (mode === 'practice') {
       setPracticeConditions(practiceShot(practiceConditions));
       setPracticeIndex(i => i + 1);
     } else {
-      const saved = readScore(day);
+      const saved = readScore(roundId);
       const count = Math.max(saved.length, results.length);
       if (saved.length > results.length) setResults(saved);
-      if (count >= 7) setMode('score');
-      else setShotIndex(count);
+      if (count >= 7) {
+        game.reset();
+        setMode('score');
+        return;
+      }
+      setShotIndex(count);
     }
     game.reset(true);
   };
   const act = () => {
     if (phase === 'result') next();
-    else if (mode === 'daily' && phase === 'ready') {
-      const saved = readScore(day);
+    else if (mode === 'round' && phase === 'ready') {
+      const saved = readScore(roundId);
       if (saved.length > results.length) {
         setResults(saved);
         setShotIndex(saved.length);
@@ -106,7 +125,7 @@ function DailyGame({ day }: { day: string }) {
               <DialogContent className="dg-dialog max-w-[calc(100%-2rem)] rounded-2xl sm:max-w-md">
                 <DialogHeader><DialogTitle className="text-2xl font-black">How to play</DialogTitle><DialogDescription className="text-[#526658]">Seven shots. Aim for the center of the target: 100 for a bullseye, 65 for the inner ring, 20 for the outer rim, 5 for a goal, and 0 for a miss.</DialogDescription></DialogHeader>
                 <Instructions/>
-                <p className="text-sm text-[#526658]">Use the on-screen button or <kbd>Space</kbd>. The challenge resets at midnight Eastern Time.</p>
+                <p className="text-sm text-[#526658]">Use the on-screen button or <kbd>Space</kbd>. {level ? `This level takes ${levelGoal(level)} points to clear.` : 'The daily challenge resets at midnight UTC.'}</p>
               </DialogContent>
             </Dialog>
             <button className="dg-outline dg-sound" onClick={() => setMuted(!muted)} aria-label={muted ? 'Unmute sound' : 'Mute sound'} title={muted ? 'Unmute sound' : 'Mute sound'}>{muted ? <VolumeX size={18}/> : <Volume2 size={18}/>}</button>
@@ -117,22 +136,24 @@ function DailyGame({ day }: { day: string }) {
         <div className="dg-intro flex flex-wrap items-end justify-between gap-4">
           {mode === 'practice' ? (
             <div><p className="dg-kicker dg-edition"><i/> TRAINING GROUND</p><h1>Practice<span>.</span></h1><p>Try new conditions without changing your daily score.</p></div>
+          ) : level ? (
+            <div className="self-center"><Link to="/levels" className="dg-kicker dg-edition"><ArrowLeft size={13}/> All levels</Link><h1>Level {level}<span>.</span></h1><p>Score {levelGoal(level)} points in seven shots to clear it.</p></div>
           ) : (
             <div className="self-center"><h1 className="sr-only">Daily Challenge</h1><p>Seven shots. Same conditions for everyone.</p></div>
           )}
-          <div className="dg-date"><CalendarDays size={16}/>{dayLabel(day)}<span>ET</span></div>
+          {level ? <div className="dg-date">LEVEL {level} / {levelCount}</div> : <div className="dg-date"><CalendarDays size={16}/>{dayLabel(day)}<span>UTC</span></div>}
         </div>
         {mode === 'score' ? (
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-            <GoalScorecard day={day} results={results} practice={() => { setPracticeConditions(practiceShot()); setPracticeIndex(1); setMode('practice'); }}/>
-            <GoalLeaderboard day={day} score={total}/>
+            <GoalScorecard day={day} level={level} results={results} practice={level ? undefined : () => { setPracticeConditions(practiceShot()); setPracticeIndex(1); setMode('practice'); }}/>
+            {level ? <GoalLevelResult level={level} total={total} retry={retry}/> : <GoalLeaderboard day={day} score={total}/>}
           </div>
         ) : (
           <div className="dg-layout grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
             <section className="dg-game rounded-2xl" aria-label="Shooting game">
               <div className="dg-pitch-wrap">
                 <GoalPitch conditions={conditions} targetX={game.targetX} phase={phase} horizontal={game.horizontal} vertical={game.vertical} result={game.result} ball={game.ball} trail={game.trail} charge={game.charging ? game.power : 0} sweet={game.sweet}/>
-                <div className="dg-field-hud"><span className="ml-auto">{mode === 'practice' ? 'PRACTICE ' : ''}SHOT {pad(displayShot)}{mode === 'daily' && ' / 07'}</span></div>
+                <div className="dg-field-hud"><span className="ml-auto">{mode === 'practice' ? 'PRACTICE ' : ''}SHOT {pad(displayShot)}{mode === 'round' && ' / 07'}</span></div>
                 <div className="dg-field-hud dg-field-conditions"><span title="Distance"><Ruler size={14}/> {conditions.distance} m</span><span title={conditions.wind < 0 ? 'Wind blowing left' : 'Wind blowing right'}><Wind size={14}/> {windText} <WindArrow size={14}/></span></div>
                 <div className="dg-result-area" aria-live="polite">{result && <div className="dg-result" data-result={result.kind} data-bullseye={result.points === 100}>{result.points === 100 && <Sparkles size={20} aria-hidden="true"/>}<strong>{shotLabel(result)}</strong><span>+{result.points} PTS</span></div>}</div>
               </div>
@@ -162,8 +183,8 @@ function DailyGame({ day }: { day: string }) {
                 <p className="dg-kicker dg-panel-tag"><AudioLines size={15}/> MATCH TRACKER</p>
                 <h2>{mode === 'practice' ? 'Practice run' : 'Your round'}</h2>
                 <div className="dg-match-score"><strong>{total}</strong><span> / 700 PTS</span></div>
-                <ol className="dg-round" aria-label="Daily shot results">{Array.from({ length: 7 }, (_, i) => <li key={i} data-result={results[i]?.kind} data-bullseye={results[i]?.ring === 'Bullseye'} data-current={mode === 'daily' && i === shotIndex && !results[i]} aria-label={`Shot ${i + 1}: ${results[i] ? `${shotLabel(results[i])}, ${results[i].points} points` : i === shotIndex && mode === 'daily' ? 'Current' : 'Pending'}`}>{results[i]?.kind === 'target' ? <Crosshair size={15}/> : results[i]?.kind === 'goal' ? '✓' : results[i]?.kind === 'miss' ? '×' : i + 1}</li>)}</ol>
-                <p className="dg-panel-note">{results.length} of 7 daily shots taken</p>
+                <ol className="dg-round" aria-label="Round shot results">{Array.from({ length: 7 }, (_, i) => <li key={i} data-result={results[i]?.kind} data-bullseye={results[i]?.ring === 'Bullseye'} data-current={mode === 'round' && i === shotIndex && !results[i]} aria-label={`Shot ${i + 1}: ${results[i] ? `${shotLabel(results[i])}, ${results[i].points} points` : i === shotIndex && mode === 'round' ? 'Current' : 'Pending'}`}>{results[i]?.kind === 'target' ? <Crosshair size={15}/> : results[i]?.kind === 'goal' ? '✓' : results[i]?.kind === 'miss' ? '×' : i + 1}</li>)}</ol>
+                <p className="dg-panel-note">{results.length} of 7 shots taken{level ? ` · Goal: ${levelGoal(level)} pts` : ''}</p>
                 {mode === 'practice' && <button className="dg-outline mt-3" onClick={() => { game.reset(); setMode('score'); }}><ArrowLeft size={15}/> Daily scorecard</button>}
               </section>
               <section className="dg-panel rounded-2xl">
@@ -175,7 +196,7 @@ function DailyGame({ day }: { day: string }) {
           </div>
         )}
       </main>
-      <footer className="dg-wrap dg-footer flex flex-wrap items-center justify-between gap-2"><span><Goal size={16}/> DAILY GOALS</span><span>One daily challenge · Resets at midnight ET</span></footer>
+      <GoalHomeFooter/>
     </div>
   );
 }
@@ -188,7 +209,14 @@ const Index = () => {
     window.addEventListener('focus', update);
     return () => { clearInterval(timer); window.removeEventListener('focus', update); };
   }, []);
-  return <DailyGame key={day} day={day}/>;
+  return <ShotRound key={day} day={day}/>;
 };
+
+export function LevelRound() {
+  const { level: routeLevel } = useParams();
+  const level = Number(routeLevel);
+  if (!Number.isInteger(level) || level < 1 || level > unlockedLevel()) return <Navigate to="/levels" replace/>;
+  return <ShotRound key={level} day={challengeDay()} level={level}/>;
+}
 
 export default Index;

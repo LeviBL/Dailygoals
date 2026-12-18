@@ -53,7 +53,7 @@ export function GoalPitch({ conditions, targetX, phase, horizontal, vertical, re
       </g>
       <path d="M226 280V91h448v189" fill="none" stroke="#163d2d" strokeWidth="11" strokeLinejoin="round" opacity=".45" transform="translate(2 3)"/>
       <path d="M226 280V91h448v189" fill="none" stroke="#f3f9e9" strokeWidth="7" strokeLinejoin="round" strokeLinecap="round"/>
-      <g transform={`translate(${targetX} ${conditions.y})`}>
+      <g transform={`translate(${targetX} ${conditions.y}) scale(${conditions.targetScale ?? 1})`}>
         <circle r="38" fill="#183625" fillOpacity=".78"/>
         {[...targetRings].reverse().map(ring => <circle key={ring.points} className={hitRing === ring ? 'dg-ring-hit' : undefined} r={ring.radius} fill={ring.color} fillOpacity={ring.points === 100 ? .82 : .28} stroke={ring.color} strokeWidth="2"/>)}
         <circle r="3" fill="#fff9dd"/>

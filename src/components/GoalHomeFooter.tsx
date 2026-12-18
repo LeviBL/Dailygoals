@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 
 const footerLinks = [
   [
-    ['/how-to-play', 'How to play Daily Goals'], ['/guides', 'Guides'], ['/archive', 'Daily course archive'], ['/faq', 'FAQ'], ['/strategy-guide', 'Strategy guide'],
+    ['/how-to-play', 'How to play Daily Goals'], ['/guides', 'Guides'], ['/archive', 'Daily course archive'], ['/levels', 'Levels'], ['/faq', 'FAQ'], ['/strategy-guide', 'Strategy guide'],
   ],
   [
     ['/about', 'About Daily Goals'], ['/contact', 'Contact'], ['/terms', 'Terms of service'], ['/privacy', 'Privacy policy'],
@@ -11,7 +11,7 @@ const footerLinks = [
 
 export function GoalHomeFooter() {
   return (
-    <footer className="dg-launch-wrap border-t border-[var(--dg-line)] pb-6 pt-6">
+    <footer className="dg-launch-wrap dg-home-footer border-t border-[var(--dg-line)] pb-6 pt-6">
       <nav aria-label="Daily Goals resources" className="grid gap-3">
         {footerLinks.map(row => (
           <ul className="flex flex-wrap gap-x-6 gap-y-2" key={row[0][0]}>

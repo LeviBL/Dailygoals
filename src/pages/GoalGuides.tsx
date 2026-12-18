@@ -64,22 +64,22 @@ export function StrategyGuide() {
 }
 
 const questions = [
-  ['When does the challenge change?', 'At midnight Eastern Time in New York, including daylight saving time. Everyone gets the same seven shots for that date.'],
-  ['Can I play without signing in?', 'Yes. You can play the daily, share your card, and practice as a guest. Account sign-in isn’t available yet.'],
-  ['Can I leave halfway through?', 'Yes. Each shot is saved when you release it. Come back before the reset in the same browser to pick up the round. Private browsing, clearing site data, or changing browsers can make your old card unavailable.'],
-  ['Can I redo a shot or replay the daily?', 'Not as part of that day’s card. Once a shot is taken, it counts. Practice opens after you finish and has no effect on your daily result.'],
-  ['Do phones and tablets work?', 'Yes. Use the on-screen button to lock the arrows, then press and hold it for power. On a keyboard, Space works for both stages of aiming and for holding and releasing power.'],
-  ['Why can’t I see a rank?', 'The leaderboard preview shows your own score. Full standings will require an account, and guest scores are not ranked.'],
-  ['Can I play a past course?', 'No. You can look up its settings in the archive, but only today’s course counts as the daily. Practice draws its own conditions.'],
+  ['What is Daily Goals?', 'Daily Goals is a daily soccer penalty game. You get seven shots to hit seven targets inside the goal, with each shot presenting a different combination of distance, wind, and target placement.'],
+  ['Do all players get the same daily challenge?', 'Yes! Every player gets the exact same seven shots each day, in the same order and under the same conditions. It’s all about skill.'],
+  ['How many shots do I get each day?', 'You get seven shots per daily challenge. Choose carefully, because you only get one attempt at each shot.'],
+  ['Can I replay the daily challenge?', 'No. Once you take a shot, that attempt is recorded. You can still play practice rounds after completing your daily challenge.'],
+  ['How does aiming work?', 'You control your shot in three stages: horizontal direction, vertical direction, and power. Each stage gives you a chance to fine-tune your shot before kicking.'],
+  ['Does wind affect my shots?', 'Yes. Every shot has its own wind direction and strength, which can push the ball off course. You’ll need to account for the conditions when aiming.'],
+  ['How does scoring work?', 'Your score depends on how accurately you hit the target. Direct hits earn the most points, while shots that land close to the target can still earn partial credit.'],
+  ['What happens after I finish all seven shots?', 'You’ll receive a scorecard showing your overall score, targets hit, accuracy, and the results of all seven attempts. You can share it with friends and compare results.'],
+  ['What is Practice Mode?', 'Practice Mode lets you keep shooting after completing the daily challenge. You’ll face new combinations of distances, wind, and target positions, but practice scores won’t count toward the daily challenge.'],
+  ['When does the daily challenge reset?', 'A new Daily Goals challenge becomes available every day at midnight UTC. Everyone around the world gets the same new set of seven shots.'],
 ];
 
 export function GoalFaq() {
   return (
-    <GoalInfoPage section="Help" title="FAQ" intro="The quick answers about daily rounds, saved scores, and practice.">
-      <div className="dg-info-faq">
-        {questions.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
-      </div>
-      <Link to="/contact" className="dg-launch-about">Still have a question? Contact us <ArrowRight size={15}/></Link>
+    <GoalInfoPage section="Help" title="Frequently Asked Questions" intro="The rules, scoring, and daily reset at a glance.">
+      {questions.map(([question, answer], index) => <section key={question}><h2>{index + 1}. {question}</h2><p>{answer}</p></section>)}
     </GoalInfoPage>
   );
 }

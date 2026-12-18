@@ -15,8 +15,8 @@ export function useGoalShot(conditions: Conditions, muted: boolean, onShot: (sho
     state.current = { ...state.current, ...change };
     setView(state.current);
   };
-  const hAt = (ms: number) => sweep(ms, 3950);
-  const vAt = (ms: number) => sweep(ms, 3400);
+  const hAt = (ms: number) => sweep(ms, 3950 * (conditions.timingScale ?? 1));
+  const vAt = (ms: number) => sweep(ms, 3400 * (conditions.timingScale ?? 1));
   const cue = (sound: Parameters<typeof playCue>[0]) => { if (!muted) playCue(sound); };
   const elapsed = Math.max(0, frame - view.since);
   const horizontal = view.phase === 'horizontal' ? hAt(elapsed) : view.h;

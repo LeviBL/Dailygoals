@@ -1,17 +1,12 @@
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import { GoalInfoPage } from '@/components/GoalInfoPage';
 
 export default function AboutGoals() {
   return (
-    <GoalInfoPage section="The game" title="About Daily Goals" intro="Daily Goals is a free soccer game by Levi Brous-Light. It takes the one-round-a-day format of Daily Holes and puts the ball on a penalty spot." play>
-      <h2>One card a day</h2>
-      <p>Everyone plays the same seven shots. The distance, wind, and target change from one shot to the next, but they don’t change from one player to another. The last target moves. There’s no keeper: if a shot goes wrong, the impact tells you what to work on.</p>
-      <h2>Built around the kick</h2>
-      <p>The idea is to make a well-hit ball feel good before you even see the points. You set direction and height, then release the kick yourself. Getting the timing right is part of the game, not something an aim assist does for you.</p>
-      <h2>Play on your own terms</h2>
-      <p>There’s no download and no account needed to play. Your scorecard stays in your browser, and practice is there after you finish if seven shots weren’t enough. Come back after midnight Eastern Time for a new round.</p>
-      <Link to="/how-to-play" className="dg-launch-about">Read the rules <ArrowRight size={15}/></Link>
+    <GoalInfoPage section="The game" title="About Daily Goals" intro="Daily Goals is a daily soccer penalty challenge where players compete to see who can hit the most targets. Each day, players take on seven shots, with different distances, wind conditions, and target positions. Every player receives the same seven shots, making it possible to compare scores on an even playing field." play>
+      <p>Using a three-part aiming system, players choose the direction, height, and power of each shot. Wind and distance affect the ball’s trajectory, making every attempt a test of precision and control.</p>
+      <p>After completing the challenge, players receive a scorecard with their results for all seven shots. Those who want to keep playing can take on additional shots in Practice Mode.</p>
+      <p>Daily Goals was created to bring the fun and competition of soccer penalties into a quick, daily game that anyone can play.</p>
+      <p><strong>Created and developed by Levi Brous-Light.</strong></p>
     </GoalInfoPage>
   );
 }

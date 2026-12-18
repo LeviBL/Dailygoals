@@ -1,15 +1,11 @@
 export type Phase = 'ready' | 'horizontal' | 'vertical' | 'power' | 'flight' | 'result';
 export type Outcome = 'target' | 'goal' | 'miss';
-export interface Conditions { distance: number; wind: number; x: number; y: number; travel: number }
+export interface Conditions { distance: number; wind: number; x: number; y: number; travel: number; targetScale?: number; timingScale?: number }
 export interface ShotResult { kind: Outcome; points: number; x: number; y: number; ring?: (typeof targetRings)[number]['label'] }
 
 export const goal = { left: 226, right: 674, top: 91, bottom: 280 };
 export const start = { x: 450, y: 426 };
-const easternDate = new Intl.DateTimeFormat('en', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'America/New_York' });
-export function challengeDay(now = new Date()) {
-  const parts = Object.fromEntries(easternDate.formatToParts(now).map(({ type, value }) => [type, value]));
-  return `${parts.year}-${parts.month}-${parts.day}`;
-}
+export const challengeDay = (now = new Date()) => now.toISOString().slice(0, 10);
 export const dayLabel = (day: string) => new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(day));
 const profiles = [[12, 14], [15, 23], [18, 32], [21, 41], [24, 50], [27, 60], [30, 74]];
 
@@ -67,25 +63,34 @@ export function resolveShot(conditions: Conditions, horizontal: number, vertical
   if (short || x < goal.left || x > goal.right || y < goal.top || y > goal.bottom) {
     return { kind: 'miss', points: 0, x, y: short ? Math.max(y, 326) : y };
   }
-  const ring = targetRings.find(({ radius }) => Math.hypot(conditions.x - x, conditions.y - y) <= radius);
+  const ring = targetRings.find(({ radius }) => Math.hypot(conditions.x - x, conditions.y - y) <= radius * (conditions.targetScale ?? 1));
   return { kind: ring ? 'target' : 'goal', points: ring?.points ?? 5, x, y, ring: ring?.label };
 }
 
-const storageKey = (day: string) => `daily-goals:v1:${day}`;
+const storageKey = (round: string) => `daily-goals:v1:${round}`;
+const sessionRounds = new Map<string, ShotResult[]>();
 export function readScore(day: string): ShotResult[] {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(storageKey(day)) ?? '[]');
+    const stored = localStorage.getItem(storageKey(day));
+    if (stored === null) return sessionRounds.get(day) ?? [];
+    const raw: unknown = JSON.parse(stored);
     if (!Array.isArray(raw)) return [];
     return raw.slice(0, 7).filter((item): item is ShotResult => item && ['target', 'goal', 'miss'].includes(item.kind) && [item.points, item.x, item.y].every(Number.isFinite));
-  } catch { return []; }
+  } catch { return sessionRounds.get(day) ?? []; }
 }
 
 export function saveAttempt(day: string, previous: ShotResult[], shot: ShotResult) {
   const stored = readScore(day);
   if (stored.length > previous.length || previous.length >= 7) return stored.length > previous.length ? stored : previous;
   const next = [...previous, shot];
+  sessionRounds.set(day, next);
   try { localStorage.setItem(storageKey(day), JSON.stringify(next)); } catch { /* In-memory play still works when storage is blocked. */ }
   return next;
+}
+
+export function clearRound(round: string) {
+  sessionRounds.delete(round);
+  try { localStorage.removeItem(storageKey(round)); } catch { /* Session-only round. */ }
 }
 
 export function shotLabel(shot: ShotResult) {
