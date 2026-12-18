@@ -183,7 +183,7 @@ function ShotRound({ day, level }: { day: string; level?: number }) {
         {mode === 'score' ? (
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
             <GoalScorecard day={day} level={level} results={results} practice={level ? undefined : () => { setPracticeConditions(practiceShot()); setPracticeIndex(1); setMode('practice'); }}/>
-            {level ? <GoalLevelResult level={level} total={total} retry={retry}/> : <GoalLeaderboard day={day} score={total}/>}
+            {level ? <GoalLevelResult level={level} total={total} retry={retry}/> : <GoalLeaderboard day={day} results={results}/>}
           </div>
         ) : (
           <div className="dg-layout grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">

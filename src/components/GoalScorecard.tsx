@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { Check, Copy, Crosshair, RotateCcw, Share2, Trophy } from 'lucide-react';
+import { ArrowRight, Check, Copy, Crosshair, RotateCcw, Share2, Trophy } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { dayLabel, outcomeGlyph, shotLabel, type ShotResult } from '@/lib/daily-goals';
+import { levelCount } from '@/lib/goal-levels';
 
 const dailyPlayUrl = 'https://dailygoals-alpha.vercel.app/play';
 
@@ -50,6 +52,10 @@ export function GoalScorecard({ day, results, practice, level }: { day: string; 
           : level ? 'Level scores are separate from the daily challenge.' : 'Copies your score and a link to play.'}
       </p>
       {copyStatus === 'manual' && <textarea className="dg-share-text" aria-label="Score to copy" readOnly value={shareText} onFocus={e => e.currentTarget.select()}/>}
+      {!level && <div className="mx-auto mt-5 flex max-w-lg flex-wrap items-center justify-center gap-3 rounded-xl border border-[#517462] bg-[#224739] p-3 text-center sm:justify-between sm:text-left">
+        <div><p className="text-sm font-extrabold">Up next: Levels</p><p className="mt-0.5 text-xs text-[#d2e6d7]">Work your way through {levelCount} levels while you wait for the next daily.</p></div>
+        <Link to="/levels" className="dg-action">Play levels <ArrowRight size={15}/></Link>
+      </div>}
     </section>
   );
 }
