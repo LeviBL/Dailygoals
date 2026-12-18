@@ -29,7 +29,7 @@ export function GoalPrivacy() {
     <GoalInfoPage section={lastUpdated} title="Privacy Policy" intro="Daily Goals respects your privacy. This policy explains what information may be collected when you use our website.">
       <h2>Information We Collect</h2>
       <p>Daily Goals may collect basic technical information, including your IP address, browser type, device information, and website usage.</p>
-      <p>If you create an account, Supabase handles your email address and credentials for account access and password resets. You can play without creating an account.</p>
+      <p>If you create an account, Supabase handles your email address and credentials for account access and password resets, and stores the username you choose. You can play without creating an account, and you can delete your account from the Account page.</p>
       <p>Daily scores and level progress are stored in your browser, not synced to your account.</p>
       <h2>How We Use Information</h2>
       <p>We use collected information to:</p>

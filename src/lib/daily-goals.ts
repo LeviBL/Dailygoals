@@ -86,6 +86,40 @@ export function readScore(day: string): ShotResult[] {
   } catch { return sessionRounds.get(day) ?? []; }
 }
 
+export function readDailyStats(today = challengeDay()) {
+  const prefix = storageKey('');
+  const days = new Set(sessionRounds.keys());
+  days.add(today);
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(prefix)) days.add(key.slice(prefix.length));
+    }
+  } catch { /* In-memory rounds still count when storage is blocked. */ }
+
+  const points = (round: ShotResult[]) => round.reduce((sum, shot) => sum + shot.points, 0);
+  const completed = new Set<string>();
+  let best: number | null = null;
+  for (const day of days) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day > today) continue;
+    const round = readScore(day);
+    if (round.length !== 7) continue;
+    completed.add(day);
+    best = Math.max(best ?? 0, points(round));
+  }
+
+  let cursor = Date.parse(today);
+  if (!completed.has(today)) cursor -= 86_400_000;
+  let streak = 0;
+  while (completed.has(new Date(cursor).toISOString().slice(0, 10))) {
+    streak++;
+    cursor -= 86_400_000;
+  }
+
+  const round = readScore(today);
+  return { streak, best, todayScore: round.length ? points(round) : null, shotsToday: round.length };
+}
+
 export function saveAttempt(day: string, previous: ShotResult[], shot: ShotResult) {
   const stored = readScore(day);
   if (stored.length > previous.length || previous.length >= 7) return stored.length > previous.length ? stored : previous;

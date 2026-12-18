@@ -11,7 +11,7 @@ export function GoalAuthForm({ client, view }: { client: SupabaseClient; view: '
   const creating = view === 'create';
   const forgot = view === 'forgot';
   const label = creating ? 'Create account' : forgot ? 'Send reset link' : 'Sign in';
-  const fieldClass = 'h-11 rounded-xl border-[#729282] bg-[var(--menu-bg)] text-base text-[var(--menu-paper)] focus-visible:ring-[var(--menu-lime)]';
+  const fieldClass = 'h-11 rounded-xl border-[var(--dg-line)] bg-[var(--dg-paper)] text-base text-[var(--dg-ink)] focus-visible:ring-[var(--dg-green)]';
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,9 +55,9 @@ export function GoalAuthForm({ client, view }: { client: SupabaseClient; view: '
         <label htmlFor="account-password" className="text-sm font-semibold">Password</label>
         <Input id="account-password" name="password" type="password" autoComplete={creating ? 'new-password' : 'current-password'} required minLength={creating ? 6 : undefined} className={fieldClass}/>
       </div>}
-      <Button type="submit" disabled={busy} className="h-11 rounded-xl bg-[var(--menu-lime)] font-extrabold text-[#18311d] hover:bg-[#e9ffa9]">{busy ? 'Please wait…' : label}</Button>
-      {error && <p role="alert" className="text-sm text-[#ffcbc0]">{error}</p>}
-      {message && <p role="status" className="text-sm text-[#e0efcc]">{message}</p>}
+      <Button type="submit" disabled={busy} className="h-11 rounded-xl bg-[var(--dg-deep)] font-bold text-white hover:bg-[var(--dg-green)]">{busy ? 'Please wait…' : label}</Button>
+      {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
+      {message && <p role="status" className="text-sm text-[var(--dg-green)]">{message}</p>}
     </form>
   );
 }

@@ -1,0 +1,8 @@
+.dg-launch-light .dg-launch-account {
+  background: var(--dg-card);
+  border-color: var(--dg-line);
+  box-shadow: 0 9px 25px #122f2515;
+}
+
+.dg-launch-account.dg-account-dashboard { max-width: 710px; }
+.dg-launch-account h1 { line-height: 1; }
