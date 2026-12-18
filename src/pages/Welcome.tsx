@@ -2,6 +2,7 @@ import { ArrowRight, CalendarDays, CircleHelp, Crosshair, Play } from 'lucide-re
 import { Link } from 'react-router-dom';
 import { LaunchLayout } from '@/components/LaunchLayout';
 import { GoalPitch } from '@/components/GoalPitch';
+import { GoalHomeFooter } from '@/components/GoalHomeFooter';
 import { challengeDay, dailyShots, dayLabel, readScore, start } from '@/lib/daily-goals';
 
 export default function Welcome() {
@@ -10,7 +11,7 @@ export default function Welcome() {
   const opener = dailyShots(day)[0];
   const playLabel = completed === 7 ? 'View today’s scorecard' : completed ? 'Resume today’s seven' : 'Play Daily Goals';
   return (
-    <LaunchLayout light>
+    <LaunchLayout light footer={<GoalHomeFooter/>}>
       <main className="dg-launch-wrap dg-launch-main">
         <section className="dg-launch-card" aria-labelledby="welcome-title">
           <div className="dg-launch-copy">

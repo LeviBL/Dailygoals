@@ -5,10 +5,7 @@
 .dg-shell{min-height:100dvh;background:var(--dg-paper)}
 .dg-wrap{width:min(1160px,calc(100% - 28px));margin-inline:auto}
 .dg-header{border-bottom:1px solid var(--dg-line);background:var(--dg-card);padding:12px 0}
-.dg-brand{display:flex;align-items:center;gap:9px;font-family:var(--dg-display);font-size:25px;font-weight:800;line-height:.83;letter-spacing:.035em;white-space:nowrap}
-.dg-brand-accent{color:var(--dg-green)}
-.dg-brand small{display:block;font-family:var(--dg-mono);font-size:8px;font-weight:700;letter-spacing:.1em;margin-top:6px}
-.dg-brand-mark,.dg-trophy{display:grid;place-items:center;background:var(--dg-deep);color:var(--dg-lime);width:42px;height:42px;border-radius:11px}
+.dg-trophy{display:grid;place-items:center;background:var(--dg-deep);color:var(--dg-lime);width:42px;height:42px;border-radius:11px}
 .dg-outline,.dg-action{min-height:42px;display:inline-flex;justify-content:center;align-items:center;gap:8px;border-radius:10px;font-size:13px;font-weight:800;padding:9px 13px;transition:background-color .16s,color .16s;white-space:nowrap}
 .dg-outline{border:1px solid var(--dg-line);background:var(--dg-card);color:var(--dg-ink)}
 .dg-outline:hover{background:#eaf0e6}.dg-sound{padding:0;width:42px}.dg-header-help{padding-inline:10px}

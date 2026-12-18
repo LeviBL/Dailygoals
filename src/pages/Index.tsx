@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { GoalBrand } from '@/components/GoalBrand';
 import { ArrowDownUp, ArrowLeft, ArrowRight, AudioLines, CalendarDays, CircleHelp, Crosshair, Goal, MoveHorizontal, Play, Ruler, Sparkles, Volume2, VolumeX, Wind, Zap } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { GoalPitch } from '@/components/GoalPitch';
@@ -99,7 +99,7 @@ function DailyGame({ day }: { day: string }) {
     <div className="dg-shell">
       <header className="dg-header">
         <div className="dg-wrap flex items-center justify-between gap-3">
-          <Link to="/" className="dg-brand" aria-label="Daily Goals home"><span className="dg-brand-mark"><Goal size={23} strokeWidth={2.2}/></span><span>DAILY<span className="dg-brand-accent">GOALS</span><small>THE DAILY PENALTY GAME</small></span></Link>
+          <GoalBrand/>
           <div className="flex items-center gap-2">
             <Dialog open={help} onOpenChange={open => { if (open) game.cancel(); setHelp(open); }}>
               <DialogTrigger asChild><button className="dg-outline dg-header-help"><CircleHelp size={17}/><span>How to play</span></button></DialogTrigger>
