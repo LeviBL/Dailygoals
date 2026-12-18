@@ -4,7 +4,7 @@ import type { Conditions, Phase, ShotResult } from './daily-goals';
 
 const initial = { phase: 'ready' as Phase, since: 0, motionSince: 0, h: .5, v: .5, charge: null as number | null, shot: null as ShotResult | null, power: 0 };
 const sweep = (ms: number, period: number) => .5 + .5 * Math.sin(ms / period * 2 * Math.PI);
-const chargeValue = (ms: number) => 1 - Math.abs(1 - (Math.max(0, ms) / 850) % 2);
+const chargeValue = (ms: number) => 1 - Math.abs(1 - (Math.max(0, ms) / 1350) % 2);
 
 export function useGoalShot(conditions: Conditions, muted: boolean, onShot: (shot: ShotResult) => void) {
   const state = useRef(initial);
@@ -34,7 +34,7 @@ export function useGoalShot(conditions: Conditions, muted: boolean, onShot: (sho
     const s = state.current;
     if (s.phase !== 'power' || s.charge === null) return;
     const now = performance.now();
-    const power = chargeValue(now - s.charge);
+    const power = chargeValue(frame - s.charge);
     const impactX = targetXAt(conditions, now + duration(power) - s.motionSince);
     const shot = resolveShot({ ...conditions, x: impactX }, s.h, s.v, power);
     onShot(shot);

@@ -14,8 +14,8 @@ export const dayLabel = (day: string) => new Intl.DateTimeFormat('en', { month: 
 const profiles = [[12, 4], [15, 7], [18, 10], [21, 13], [24, 16], [27, 19], [30, 22]];
 
 export const idealPower = (distance: number) => .4 + (distance - 12) * .019;
-export const powerWindow = .055;
-export const windDrift = ({ wind, distance }: Pick<Conditions, 'distance' | 'wind'>, power: number) => 1.25 * wind * (1.8 + distance * .212) * (1.16 - power * .36);
+export const powerWindow = .06;
+export const windDrift = ({ wind, distance }: Pick<Conditions, 'distance' | 'wind'>, power: number) => .4 * wind * (1.8 + distance * .212) * (1.16 - power * .36);
 
 export const distanceDrop = (distance: number) => (distance - 12) * 1.65;
 
