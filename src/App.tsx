@@ -13,6 +13,7 @@ import GoalContact from "./pages/GoalContact";
 import { HowToPlay, Guides, GoalFaq, StrategyGuide } from "./pages/GoalGuides";
 import { GoalTerms, GoalPrivacy } from "./pages/GoalPolicies";
 import NotFound from "./pages/NotFound";
+import { SessionContextProvider } from "./components/SessionContextProvider";
 
 const queryClient = new QueryClient();
 
@@ -24,6 +25,9 @@ export const AppRoutes = () => (
     <Route path="/levels/:level" element={<LevelRound />} />
     <Route path="/about" element={<AboutGoals />} />
     <Route path="/sign-in" element={<GoalSignIn />} />
+    <Route path="/auth/callback" element={<GoalSignIn mode="callback" />} />
+    <Route path="/reset-password" element={<GoalSignIn mode="reset" />} />
+    <Route path="/account" element={<GoalSignIn mode="account" />} />
     <Route path="/how-to-play" element={<HowToPlay />} />
     <Route path="/guides" element={<Guides />} />
     <Route path="/archive" element={<GoalArchive />} />
@@ -43,7 +47,9 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <AppRoutes/>
+        <SessionContextProvider>
+          <AppRoutes/>
+        </SessionContextProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

@@ -1,8 +1,10 @@
-import { LockKeyhole, Trophy } from 'lucide-react';
+import { Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { dayLabel } from '@/lib/daily-goals';
+import { useSession } from './SessionContextProvider';
 
 export function GoalLeaderboard({ day, score }: { day: string; score: number }) {
+  const { session } = useSession();
   return (
     <section className="dg-panel rounded-2xl" aria-labelledby="leaderboard-title">
       <p className="dg-kicker dg-panel-tag"><Trophy size={16}/> STANDINGS</p>
@@ -12,12 +14,12 @@ export function GoalLeaderboard({ day, score }: { day: string; score: number }) 
         <thead className="text-left text-xs text-[#526658]">
           <tr className="border-b border-[#dce4d8]"><th scope="col" className="pb-2">Rank</th><th scope="col" className="pb-2">Player</th><th scope="col" className="pb-2 text-right">Score</th></tr>
         </thead>
-        <tbody><tr className="border-b border-[#dce4d8]"><td className="py-3" aria-label="Not ranked">—</td><th scope="row" className="py-3 text-left font-bold">You <span className="text-xs font-normal text-[#526658]">(guest)</span></th><td className="py-3 text-right font-bold tabular-nums">{score} <span className="font-normal text-[#526658]">/ 700</span></td></tr></tbody>
+        <tbody><tr className="border-b border-[#dce4d8]"><td className="py-3" aria-label="Not ranked">—</td><th scope="row" className="py-3 text-left font-bold">You {!session && <span className="text-xs font-normal text-[#526658]">(guest)</span>}</th><td className="py-3 text-right font-bold tabular-nums">{score} <span className="font-normal text-[#526658]">/ 700</span></td></tr></tbody>
       </table>
       <div className="mt-4 rounded-xl border border-[#dce4d8] bg-[#f5f6ef] p-3">
-        <p className="flex items-center gap-2 text-sm font-extrabold"><LockKeyhole size={15}/> Full leaderboard locked</p>
-        <p className="mt-1 text-xs leading-relaxed text-[#526658]">Live standings are on the way. Sign-in will be required to view the full leaderboard once it opens.</p>
-        <Link to="/sign-in" state={{ from: '/play' }} className="dg-outline mt-3">Sign in</Link>
+        <p className="text-sm font-extrabold">Live standings aren’t available yet</p>
+        <p className="mt-1 text-xs leading-relaxed text-[#526658]">For now, this score is saved on this browser.</p>
+        {!session && <Link to="/sign-in" className="dg-outline mt-3">Sign in</Link>}
       </div>
     </section>
   );

@@ -4,10 +4,11 @@ import { GoalHomeFooter } from '@/components/GoalHomeFooter';
 import { GoalLevelResult } from '@/components/GoalLevelResult';
 import { levelCount, levelGoal, levelRoundId, levelShots, saveLevelBest, unlockedLevel } from '@/lib/goal-levels';
 import { GoalBrand } from '@/components/GoalBrand';
-import { ArrowDownUp, ArrowLeft, ArrowRight, AudioLines, CalendarDays, CircleHelp, Crosshair, MoveHorizontal, Play, Ruler, Sparkles, Volume2, VolumeX, Wind, Zap } from 'lucide-react';
+import { ArrowDownUp, ArrowLeft, ArrowRight, AudioLines, CalendarDays, CircleHelp, CircleUserRound, Crosshair, MoveHorizontal, Play, Ruler, Sparkles, Volume2, VolumeX, Wind, Zap } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { GoalPitch } from '@/components/GoalPitch';
 import { GoalScorecard } from '@/components/GoalScorecard';
+import { useSession } from '@/components/SessionContextProvider';
 import { GoalLeaderboard } from '@/components/GoalLeaderboard';
 import { challengeDay, clearRound, dailyShots, dayLabel, powerWindow, practiceShot, readScore, saveAttempt, shotLabel, targetRings, type Phase, type ShotResult } from '@/lib/daily-goals';
 import { useGoalShot } from '@/lib/use-goal-shot';
@@ -113,6 +114,7 @@ function ShotRound({ day, level }: { day: string; level?: number }) {
   const result = phase === 'result' ? game.result : null;
   const windText = `${Math.abs(conditions.wind).toFixed(1)} MPH`;
   const WindArrow = conditions.wind < 0 ? ArrowLeft : ArrowRight;
+  const { session } = useSession();
 
   return (
     <div className="dg-shell">
@@ -120,6 +122,7 @@ function ShotRound({ day, level }: { day: string; level?: number }) {
         <div className="dg-wrap flex items-center justify-between gap-3">
           <GoalBrand/>
           <div className="flex items-center gap-2">
+            <Link to={session ? '/account' : '/sign-in'} className="dg-outline dg-sound" aria-label={session ? 'Account' : 'Sign in'} title={session ? 'Account' : 'Sign in'}><CircleUserRound size={18}/></Link>
             <Dialog open={help} onOpenChange={open => { if (open) game.cancel(); setHelp(open); }}>
               <DialogTrigger asChild><button className="dg-outline dg-header-help"><CircleHelp size={17}/><span>How to play</span></button></DialogTrigger>
               <DialogContent className="dg-dialog max-w-[calc(100%-2rem)] rounded-2xl sm:max-w-md">

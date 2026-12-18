@@ -17,7 +17,7 @@ const pages = [
   ['/contact', 'Contact Daily Goals', 'Contact the Daily Goals team with a question, score issue, or bug report.'],
   ['/terms', 'Daily Goals Terms and Conditions', 'Read the terms for using the Daily Goals website and playing the game.'],
   ['/privacy', 'Daily Goals Privacy Policy', 'Learn how Daily Goals may collect and use information when you visit or play.'],
-  ['/sign-in', 'Sign In — Daily Goals', 'Information about Daily Goals sign-in and ranked standings.'],
+  ['/sign-in', 'Sign In — Daily Goals', 'Sign in or create a Daily Goals account with your email and password.'],
 ] as const;
 
 const dist = resolve('dist');
