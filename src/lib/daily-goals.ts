@@ -1,6 +1,6 @@
 export type Phase = 'ready' | 'horizontal' | 'vertical' | 'power' | 'flight' | 'result';
 export type Outcome = 'target' | 'goal' | 'miss';
-export interface Conditions { distance: number; wind: number; x: number; y: number }
+export interface Conditions { distance: number; wind: number; x: number; y: number; travel: number }
 export interface ShotResult { kind: Outcome; points: number; x: number; y: number; ring?: (typeof targetRings)[number]['label'] }
 
 export const goal = { left: 226, right: 674, top: 91, bottom: 280 };
@@ -14,19 +14,26 @@ export const dayLabel = (day: string) => new Intl.DateTimeFormat('en', { month: 
 const profiles = [[12, 4], [15, 7], [18, 10], [21, 13], [24, 16], [27, 19], [30, 22]];
 
 export const idealPower = (distance: number) => .4 + (distance - 12) * .019;
-export const powerWindow = .09;
-export const windDrift = ({ wind, distance }: Pick<Conditions, 'distance' | 'wind'>, power: number) => wind * (1.8 + distance * .212) * (1.16 - power * .36);
+export const powerWindow = .055;
+export const windDrift = ({ wind, distance }: Pick<Conditions, 'distance' | 'wind'>, power: number) => 1.25 * wind * (1.8 + distance * .212) * (1.16 - power * .36);
 
-function conditionsAt(index: number, random: () => number): Conditions {
+export function horizontalRail(conditions: Pick<Conditions, 'distance' | 'wind'>) {
+  const drift = windDrift(conditions, idealPower(conditions.distance));
+  return { left: goal.left + Math.max(0, drift), right: goal.right + Math.min(0, drift), drift };
+}
+
+export const targetXAt = ({ x, travel }: Conditions, elapsed: number) => x + travel * Math.sin(elapsed / 2600 * 2 * Math.PI);
+
+function conditionsAt(index: number, random: () => number, direction: number, travel = 0): Conditions {
   const [baseDistance, breeze] = profiles[index];
   const distance = baseDistance + Math.floor(random() * 3);
-  const wind = (breeze + Math.floor(random() * 3)) * (random() < .5 ? -1 : 1);
-  const drift = windDrift({ distance, wind }, idealPower(distance));
+  const wind = (breeze + Math.floor(random() * 3)) * direction;
+  const rail = horizontalRail({ distance, wind });
   const spread = 88 + index * 11;
-  // Keep a centered strike possible even with the strongest crosswind.
-  const left = Math.max(450 - spread, goal.left + 26 + drift);
-  const right = Math.min(450 + spread, goal.right - 26 + drift);
-  return { distance, wind, x: Math.round(left + random() * (right - left)), y: Math.round(185 + (random() * 2 - 1) * (36 + index * 3.7)) };
+  // Leave room for the target's full sweep inside the reachable aim range.
+  const left = Math.max(450 - spread, rail.left + 26) + travel;
+  const right = Math.min(450 + spread, rail.right - 26) - travel;
+  return { distance, wind, travel, x: Math.round(left + random() * (right - left)), y: Math.round(185 + (random() * 2 - 1) * (36 + index * 3.7)) };
 }
 
 export function dailyShots(day: string) {
@@ -37,12 +44,14 @@ export function dailyShots(day: string) {
     seed ^= seed << 5;
     return (seed >>> 0) / 4294967296;
   };
-  return profiles.map((_, index) => conditionsAt(index, random));
+  const direction = Math.floor(Date.parse(day) / 86400000) % 2 ? 1 : -1;
+  return profiles.map((_, index) => conditionsAt(index, random, index % 2 ? -direction : direction, index === profiles.length - 1 ? 52 : 0));
 }
 
 export function practiceShot(previous?: Conditions) {
   const available = profiles.map((_, i) => i).filter(i => !previous || previous.distance < profiles[i][0] || previous.distance > profiles[i][0] + 2);
-  return conditionsAt(available[Math.floor(Math.random() * available.length)], Math.random);
+  const direction = previous ? -Math.sign(previous.wind) : Math.random() < .5 ? -1 : 1;
+  return conditionsAt(available[Math.floor(Math.random() * available.length)], Math.random, direction);
 }
 export const targetRings = [
   { radius: 12, points: 100, label: 'Bullseye', color: '#ffe999' },
@@ -54,7 +63,8 @@ export function resolveShot(conditions: Conditions, horizontal: number, vertical
   const ideal = idealPower(conditions.distance);
   const powerError = ideal - power;
   const lift = Math.sign(powerError) * Math.max(0, Math.abs(powerError) - powerWindow);
-  const x = goal.left + horizontal * (goal.right - goal.left) + windDrift(conditions, power);
+  const rail = horizontalRail(conditions);
+  const x = rail.left + horizontal * (rail.right - rail.left) + (windDrift(conditions, power) - rail.drift);
   const y = Math.min(384, goal.top + vertical * (goal.bottom - goal.top) + lift * (175 + conditions.distance * 3));
   const short = power < ideal * .38;
   if (short || x < goal.left || x > goal.right || y < goal.top || y > goal.bottom) {

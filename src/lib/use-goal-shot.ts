@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { idealPower, playCue, powerWindow, resolveShot, start, windDrift } from './daily-goals';
+import { idealPower, playCue, powerWindow, resolveShot, start, targetXAt, windDrift } from './daily-goals';
 import type { Conditions, Phase, ShotResult } from './daily-goals';
 
-const initial = { phase: 'ready' as Phase, since: 0, h: .5, v: .5, charge: null as number | null, shot: null as ShotResult | null, power: 0 };
+const initial = { phase: 'ready' as Phase, since: 0, motionSince: 0, h: .5, v: .5, charge: null as number | null, shot: null as ShotResult | null, power: 0 };
 const sweep = (ms: number, period: number) => .5 + .5 * Math.sin(ms / period * 2 * Math.PI);
 const chargeValue = (ms: number) => Math.min(1, Math.max(0, ms / 1500));
 
@@ -25,7 +25,7 @@ export function useGoalShot(conditions: Conditions, muted: boolean, onShot: (sho
   const press = () => {
     const s = state.current;
     const now = performance.now();
-    if (s.phase === 'ready') update({ phase: 'horizontal', since: now });
+    if (s.phase === 'ready') update({ phase: 'horizontal', since: now, motionSince: now });
     if (s.phase === 'horizontal') { update({ phase: 'vertical', since: now, h: horizontal }); cue('lock'); }
     if (s.phase === 'vertical') { update({ phase: 'power', since: now, v: vertical }); cue('lock'); }
     if (s.phase === 'power' && s.charge === null) update({ charge: now });
@@ -35,7 +35,8 @@ export function useGoalShot(conditions: Conditions, muted: boolean, onShot: (sho
     if (s.phase !== 'power' || s.charge === null) return;
     const now = performance.now();
     const power = chargeValue(now - s.charge);
-    const shot = resolveShot(conditions, s.h, s.v, power);
+    const impactX = targetXAt(conditions, now + duration(power) - s.motionSince);
+    const shot = resolveShot({ ...conditions, x: impactX }, s.h, s.v, power);
     onShot(shot);
     update({ phase: 'flight', since: now, power, shot, charge: null });
     cue('kick');
@@ -66,9 +67,9 @@ export function useGoalShot(conditions: Conditions, muted: boolean, onShot: (sho
       setFrame(now);
       id = requestAnimationFrame(tick);
     };
-    if (view.phase !== 'power' || view.charge !== null) id = requestAnimationFrame(tick);
+    if (view.phase !== 'power' || view.charge !== null || conditions.travel > 0) id = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(id);
-  }, [view.phase, view.charge]);
+  }, [view.phase, view.charge, conditions.travel]);
 
   const t = view.phase === 'result' ? 1 : view.phase === 'flight' ? Math.min(1, elapsed / duration(view.power)) : 0;
   const pointAt = (time: number) => {
@@ -83,8 +84,12 @@ export function useGoalShot(conditions: Conditions, muted: boolean, onShot: (sho
   };
   const power = view.charge !== null ? chargeValue(frame - view.charge) : view.power;
 
+  const impactTime = view.since + duration(view.power);
+  const targetTime = view.phase === 'result' ? impactTime : view.phase === 'flight' ? Math.min(frame, impactTime) : frame;
+  const targetX = targetXAt(conditions, view.phase === 'ready' ? 0 : Math.max(0, targetTime - view.motionSince));
+
   return {
-    phase: view.phase, result: view.shot, ball: pointAt(t),
+    phase: view.phase, result: view.shot, ball: pointAt(t), targetX,
     trail: view.phase === 'flight' ? [.048, .092, .135, .174].filter(offset => t > offset).map(offset => pointAt(t - offset)) : [],
     horizontal, vertical,
     power, ideal, charging: view.charge !== null, sweet: Math.abs(power - ideal) <= powerWindow,

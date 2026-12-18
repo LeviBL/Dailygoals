@@ -8,7 +8,7 @@ import { useGoalShot } from '@/lib/use-goal-shot';
 import './daily-goals.css';
 
 const steps = [
-  { label: 'Left / right', icon: MoveHorizontal, detail: 'Line up the dotted landing guide with the target. The wind pushes it sideways.' },
+  { label: 'Left / right', icon: MoveHorizontal, detail: 'Line up the arrow and its dotted guide with the target. The guide accounts for wind at ideal power.' },
   { label: 'Up / down', icon: ArrowDownUp, detail: 'Lock in when the aiming circle lines up with the center.' },
   { label: 'Power', icon: Zap, detail: 'Hold to charge. Let go in the green zone.' },
 ];
@@ -90,7 +90,7 @@ function DailyGame({ day }: { day: string }) {
   const displayShot = mode === 'practice' ? practiceIndex : shotIndex + 1;
   const buttonText = phase === 'result' && last ? 'View scorecard' : phase === 'power' && game.charging ? 'Release to shoot' : phaseText[phase];
   const result = phase === 'result' ? game.result : null;
-  const windText = `${Math.abs(conditions.wind)} km/h`;
+  const windText = `${(Math.abs(conditions.wind) * 0.621371).toFixed(1)} MPH`;
   const WindArrow = conditions.wind < 0 ? ArrowLeft : ArrowRight;
 
   return (
@@ -120,8 +120,8 @@ function DailyGame({ day }: { day: string }) {
           <div className="dg-layout grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
             <section className="dg-game rounded-2xl" aria-label="Shooting game">
               <div className="dg-pitch-wrap">
-                <GoalPitch conditions={conditions} phase={phase} horizontal={game.horizontal} vertical={game.vertical} result={game.result} ball={game.ball} trail={game.trail} charge={game.charging ? game.power : 0} sweet={game.sweet}/>
-                <div className="dg-field-hud"><span><i/> {mode === 'practice' ? 'PRACTICE' : 'MATCH LIVE'}</span><span>SHOT {pad(displayShot)}{mode === 'daily' && ' / 07'}</span></div>
+                <GoalPitch conditions={conditions} targetX={game.targetX} phase={phase} horizontal={game.horizontal} vertical={game.vertical} result={game.result} ball={game.ball} trail={game.trail} charge={game.charging ? game.power : 0} sweet={game.sweet}/>
+                <div className="dg-field-hud"><span className="ml-auto">{mode === 'practice' ? 'PRACTICE ' : ''}SHOT {pad(displayShot)}{mode === 'daily' && ' / 07'}</span></div>
                 <div className="dg-field-hud dg-field-conditions"><span title="Distance"><Ruler size={14}/> {conditions.distance} m</span><span title={conditions.wind < 0 ? 'Wind blowing left' : 'Wind blowing right'}><Wind size={14}/> {windText} <WindArrow size={14}/></span></div>
                 <div className="dg-result-area" aria-live="polite">{result && <div className="dg-result" data-result={result.kind} data-bullseye={result.points === 100}>{result.points === 100 && <Sparkles size={20} aria-hidden="true"/>}<strong>{shotLabel(result)}</strong><span>+{result.points} PTS</span></div>}</div>
               </div>
@@ -129,7 +129,7 @@ function DailyGame({ day }: { day: string }) {
                 <div className="dg-steps" aria-label="Aiming stages">{steps.map((step, i) => <div key={step.label} className="dg-step" data-active={stage === i} data-done={stage > i}><span>{pad(i + 1)}</span><step.icon size={15}/><strong>{step.label}</strong></div>)}</div>
                 <div className="dg-control-row">
                   <div className="dg-control-copy">
-                    {phase === 'power' || phase === 'flight' ? <><p>{phase === 'flight' ? 'Shot power' : game.charging && game.sweet ? 'Release now!' : 'Release in the green zone'}</p><div className="dg-meter" data-sweet={game.sweet} role="meter" aria-label="Shot power" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(game.power * 100)}><span style={{ width: `${game.power * 100}%` }}/><i style={{ left: `${(game.ideal - powerWindow) * 100}%`, width: `${powerWindow * 200}%` }}/></div></> : <><p>{phase === 'ready' ? 'Aim for the bullseye' : phase === 'horizontal' ? 'Line up the dotted guide' : phase === 'vertical' ? 'Line up the aiming circle' : 'Ready for the next shot?'}</p><small><kbd>Space</kbd> or tap the button</small></>}
+                    {phase === 'power' || phase === 'flight' ? <><p>{phase === 'flight' ? 'Shot power' : game.charging && game.sweet ? 'Release now!' : 'Release in the green zone'}</p><div className="dg-meter" data-sweet={game.sweet} role="meter" aria-label="Shot power" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(game.power * 100)}><span style={{ width: `${game.power * 100}%` }}/><i style={{ left: `${(game.ideal - powerWindow) * 100}%`, width: `${powerWindow * 200}%` }}/></div></> : <><p>{phase === 'ready' ? (conditions.travel ? 'Final shot: moving target' : 'Aim for the bullseye') : phase === 'horizontal' ? 'Line up the dotted guide' : phase === 'vertical' ? 'Line up the aiming circle' : 'Ready for the next shot?'}</p><small><kbd>Space</kbd> or tap the button</small></>}
                   </div>
                   <button ref={control} className="dg-action dg-shoot" data-sweet={game.charging && game.sweet} aria-disabled={phase === 'flight'}
                     onClick={event => {
