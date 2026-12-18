@@ -1,13 +1,15 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
-import { Crosshair, Flame, LogOut, Trash2, Trophy } from 'lucide-react';
+import { ChevronDown, Crosshair, Flame, LogOut, Trash2, Trophy } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
-import { challengeDay, readDailyStats } from '@/lib/daily-goals';
+import { challengeDay, dayLabel, readDailyStats } from '@/lib/daily-goals';
 import { authErrorMessage } from './SessionContextProvider';
+
+const recentScoreCount = 5;
 
 export function GoalAccountPanel({ client, user }: { client: SupabaseClient; user: User }) {
   const savedName = typeof user.user_metadata.username === 'string' ? user.user_metadata.username : '';
@@ -18,6 +20,8 @@ export function GoalAccountPanel({ client, user }: { client: SupabaseClient; use
   const [busy, setBusy] = useState<'save' | 'leave' | 'delete' | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [stats, setStats] = useState(readDailyStats);
+  const [showAllScores, setShowAllScores] = useState(false);
+  const visibleScores = showAllScores ? stats.history : stats.history.slice(0, recentScoreCount);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -107,6 +111,25 @@ export function GoalAccountPanel({ client, user }: { client: SupabaseClient; use
           ))}
         </dl>
         <p className="mt-3 text-xs text-[var(--dg-muted)]">Stats are from this browser. Finish all seven shots to count toward your streak. The daily round changes at midnight EST.</p>
+      </section>
+
+      <section aria-labelledby="daily-score-history-title">
+        <h2 id="daily-score-history-title">Daily score history</h2>
+        {visibleScores.length > 0 ? (
+          <ul id="daily-score-history" className="divide-y divide-[var(--dg-line)] rounded-xl border border-[var(--dg-line)] bg-[var(--dg-paper)]">
+            {visibleScores.map(({ day, score }) => (
+              <li key={day} className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm">
+                <time dateTime={day} className="text-[var(--dg-muted)]">{dayLabel(day)}</time>
+                <span className="shrink-0 font-bold tabular-nums">{score}<span className="font-normal text-[var(--dg-muted)]"> / 700</span></span>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-sm text-[var(--dg-muted)]">No completed daily rounds from previous days on this browser.</p>}
+        {stats.history.length > recentScoreCount && (
+          <Button type="button" variant="outline" aria-expanded={showAllScores} aria-controls="daily-score-history" onClick={() => setShowAllScores(open => !open)} className="mt-3 rounded-xl border-[var(--dg-line)] bg-[var(--dg-card)] font-bold hover:bg-[var(--dg-paper)] hover:text-[var(--dg-ink)]">
+            {showAllScores ? 'Show fewer scores' : `Show all ${stats.history.length} scores`} <ChevronDown aria-hidden="true" className={showAllScores ? 'rotate-180' : undefined}/>
+          </Button>
+        )}
       </section>
 
       <div className="flex flex-wrap items-center justify-between gap-2">

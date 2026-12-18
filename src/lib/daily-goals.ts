@@ -98,14 +98,15 @@ export function readDailyStats(today = challengeDay()) {
   } catch { /* In-memory rounds still count when storage is blocked. */ }
 
   const points = (round: ShotResult[]) => round.reduce((sum, shot) => sum + shot.points, 0);
-  const completed = new Set<string>();
+  const completed = new Map<string, number>();
   let best: number | null = null;
   for (const day of days) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day > today) continue;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isFinite(Date.parse(day)) || day > today) continue;
     const round = readScore(day);
     if (round.length !== 7) continue;
-    completed.add(day);
-    best = Math.max(best ?? 0, points(round));
+    const score = points(round);
+    completed.set(day, score);
+    best = Math.max(best ?? 0, score);
   }
 
   let cursor = Date.parse(today);
@@ -116,8 +117,11 @@ export function readDailyStats(today = challengeDay()) {
     cursor -= 86_400_000;
   }
 
+  const history = Array.from(completed, ([day, score]) => ({ day, score }))
+    .filter(({ day }) => day < today)
+    .sort((a, b) => b.day.localeCompare(a.day));
   const round = readScore(today);
-  return { streak, best, todayScore: round.length ? points(round) : null, shotsToday: round.length };
+  return { streak, best, todayScore: round.length ? points(round) : null, shotsToday: round.length, history };
 }
 
 export function saveAttempt(day: string, previous: ShotResult[], shot: ShotResult) {
