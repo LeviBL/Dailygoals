@@ -17,9 +17,10 @@ export function levelShots(level: number): Conditions[] {
   };
   const difficulty = (level - 1) / (levelCount - 1);
   const normalSizeLevel = 15;
-  const targetScale = level <= normalSizeLevel
+  const layoutScale = level <= normalSizeLevel
     ? 1 + .5 * (normalSizeLevel - level) / (normalSizeLevel - 1)
     : 1 - .25 * (level - normalSizeLevel) / (levelCount - normalSizeLevel);
+  const targetScale = layoutScale * .75;
   const timingScale = 1.3 - .3 * difficulty;
 
   return Array.from({ length: 7 }, (_, index) => {
@@ -28,13 +29,14 @@ export function levelShots(level: number): Conditions[] {
     const travel = (level >= 10 && index === 6) || (level >= 23 && index === 3) ? 21 + Math.round(23 * difficulty) : 0;
     const spread = 40 + difficulty * 99 + index * 2;
     const drift = windDrift({ distance, wind }, idealPower(distance));
-    const rim = 34 * targetScale + 5;
+    // Keep target positions unchanged when shrinking the rings.
+    const rim = 34 * layoutScale + 5;
     const left = Math.max(450 - spread, goal.left + Math.max(rim, drift + 15) + travel);
     const right = Math.min(450 + spread, goal.right - Math.max(rim, 15 - drift) - travel);
     const height = 15 + 36 * difficulty;
     const top = Math.max(185 - height, goal.top + Math.max(rim, distanceDrop(distance) + 12));
     const bottom = Math.min(185 + height, goal.bottom - rim);
-    return { distance, wind, travel, targetScale, bullseyeScale: .75, timingScale, x: Math.round(left + random() * (right - left)), y: Math.round(top + random() * (bottom - top)) };
+    return { distance, wind, travel, targetScale, timingScale, x: Math.round(left + random() * (right - left)), y: Math.round(top + random() * (bottom - top)) };
   });
 }
 

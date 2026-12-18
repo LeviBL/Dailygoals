@@ -1,6 +1,6 @@
 export type Phase = 'ready' | 'horizontal' | 'vertical' | 'power' | 'flight' | 'result';
 export type Outcome = 'target' | 'goal' | 'miss';
-export interface Conditions { distance: number; wind: number; x: number; y: number; travel: number; targetScale?: number; bullseyeScale?: number; timingScale?: number }
+export interface Conditions { distance: number; wind: number; x: number; y: number; travel: number; targetScale?: number; timingScale?: number }
 export interface ShotResult { kind: Outcome; points: number; x: number; y: number; ring?: (typeof targetRings)[number]['label'] }
 
 export const goal = { left: 226, right: 674, top: 91, bottom: 280 };
@@ -60,9 +60,6 @@ export const targetRings = [
   { radius: 34, points: 20, label: 'Outer rim', color: '#aaca73' },
 ] as const;
 
-export const ringRadius = (ring: (typeof targetRings)[number], { targetScale = 1, bullseyeScale = 1 }: Conditions) =>
-  ring.radius * targetScale * (ring.label === 'Bullseye' ? bullseyeScale : 1);
-
 export function resolveShot(conditions: Conditions, horizontal: number, vertical: number, power: number): ShotResult {
   const ideal = idealPower(conditions.distance);
   const powerError = ideal - power;
@@ -73,8 +70,7 @@ export function resolveShot(conditions: Conditions, horizontal: number, vertical
   if (short || x < goal.left || x > goal.right || y < goal.top || y > goal.bottom) {
     return { kind: 'miss', points: 0, x, y: short ? Math.max(y, 326) : y };
   }
-  const impactDistance = Math.hypot(conditions.x - x, conditions.y - y);
-  const ring = targetRings.find(ring => impactDistance <= ringRadius(ring, conditions));
+  const ring = targetRings.find(({ radius }) => Math.hypot(conditions.x - x, conditions.y - y) <= radius * (conditions.targetScale ?? 1));
   return { kind: ring ? 'target' : 'goal', points: ring?.points ?? 5, x, y, ring: ring?.label };
 }
 
