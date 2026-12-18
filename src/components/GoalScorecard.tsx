@@ -12,7 +12,7 @@ export function GoalScorecard({ day, results, practice, level }: { day: string; 
   const roundLabel = level ? `Level ${level}` : `${dayLabel(day)} EST`;
   const breakdown = results.map(shot => `${outcomeGlyph[shot.kind]}${shot.points}`).join(' ');
   const scoreText = `Daily Goals · ${roundLabel}\n${total}/700 points · ${hits}/7 targets · ${accuracy}% accuracy\n${breakdown}`;
-  const shareText = level ? scoreText : `I just scored ${total}/700 on Daily Goals!🎯⚽ Try to beat me at ${dailyPlayUrl}`;
+  const shareText = level ? scoreText : `I just scored ${total}/700 on Daily Goals! 🎯⚽ Try to beat me at ${dailyPlayUrl}`;
   async function share() {
     try {
       if (level && navigator.share) {
