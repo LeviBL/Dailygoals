@@ -33,7 +33,7 @@ export function GoalAuthForm({ client, view }: { client: SupabaseClient; view: '
         const emailRedirectTo = new URL('/auth/callback', window.location.origin).href;
         const { data, error } = await client.auth.signUp({ email, password, options: { emailRedirectTo } });
         if (error) throw error;
-        if (!data.session) setMessage('Check your inbox for a link to confirm your email. If you already have an account, sign in or reset your password.');
+        if (!data.session) setError('Sign-up is temporarily unavailable. If you already have an account, try signing in.');
       } else {
         const { error } = await client.auth.signInWithPassword({ email, password });
         if (error) throw error;

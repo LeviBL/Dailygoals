@@ -4,4 +4,6 @@
 
 Daily Goals uses email and password. Gameplay is also available to guests; scores and level progress stay in the current browser.
 
-In Supabase **Authentication → URL Configuration**, allow `/auth/callback` and `/reset-password` on each app origin that will receive confirmation or recovery emails. Use each full URL, including the origin. Keep the Email provider enabled. If confirming emails for public sign-ups or offering password recovery to players outside the Supabase project team, configure custom SMTP; Supabase’s built-in mail service is for limited testing.
+In the Supabase dashboard, go to **Authentication → Providers → Email**. Keep the Email provider enabled and turn **Confirm email** off. Supabase then creates a session immediately on successful sign-up, with no confirmation link required.
+
+For password recovery, add the full `/reset-password` URL for each app origin under **Authentication → URL Configuration → Redirect URLs**. Configure custom SMTP for password reset emails to players outside the Supabase project team; the built-in mail service is for limited testing.

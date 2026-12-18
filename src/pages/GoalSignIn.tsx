@@ -24,11 +24,11 @@ export default function GoalSignIn({ mode = 'entry' }: { mode?: 'entry' | 'callb
   if (!loading && session && ((mode === 'entry' && !forgot) || (isCallback && !error))) return <Navigate to="/play" replace/>;
   if (!loading && client && !session && isAccount) return <Navigate to="/sign-in" replace/>;
 
-  const title = isAccount ? 'Your account' : isReset ? 'Set a new password' : isCallback ? 'Confirm your email'
+  const title = isAccount ? 'Your account' : isReset ? 'Set a new password' : isCallback ? 'Account link'
     : signUp ? 'Create an account' : forgot ? 'Reset your password' : 'Sign in';
   const intro = isAccount ? 'Scores and level progress are still saved on this browser.'
     : isReset ? 'Choose a new password for your Daily Goals account.'
-    : isCallback ? 'Use the link sent to your email to confirm your account.'
+    : isCallback ? 'You can also sign in directly with your email and password.'
     : forgot ? 'Enter your email and we’ll send you a password reset link.'
     : signUp ? 'Just an email and password. No username needed.'
     : 'Use your email and password, or keep playing as a guest.';
