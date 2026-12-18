@@ -40,11 +40,12 @@ function ShotRound({ day, level }: { day: string; level?: number }) {
   const game = useGoalShot(conditions, muted, (shot: ShotResult) => {
     if (mode !== 'round') return;
     const saved = saveAttempt(roundId, results, shot);
-    if (level && saved.length === 7) saveLevelBest(level, saved);
+    if (level) saveLevelBest(level, saved);
     setResults(saved);
   });
   const { phase } = game;
   const total = results.reduce((sum, shot) => sum + shot.points, 0);
+  const earlyClear = level !== undefined && level < levelCount && results.length < 7 && total >= levelGoal(level);
   const last = shotIndex === 6 && mode === 'round';
   const retry = () => {
     clearRound(roundId);
@@ -179,6 +180,12 @@ function ShotRound({ day, level }: { day: string; level?: number }) {
                     onPointerUp={event => { if (phase === 'power' && event.currentTarget.hasPointerCapture(event.pointerId)) { lastPowerRelease.current = event.timeStamp; game.release(); } }}
                     onLostPointerCapture={game.cancel} onPointerCancel={game.cancel}>{phase === 'ready' ? <Play size={15} fill="currentColor"/> : phase === 'power' ? <Zap size={16}/> : <ArrowRight size={17}/>} {buttonText}</button>
                 </div>
+                {earlyClear && (phase === 'ready' || phase === 'result') && (
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--dg-line)] bg-[var(--dg-paper)] p-3 text-[var(--dg-ink)]">
+                    <p role="status" className="text-sm font-bold">Level cleared! Keep shooting or move on.</p>
+                    <Link className="dg-action" to={`/levels/${level + 1}`}>Next level <ArrowRight size={16}/></Link>
+                  </div>
+                )}
               </div>
             </section>
             <aside className="dg-sidebar grid gap-4" aria-label="Match information">

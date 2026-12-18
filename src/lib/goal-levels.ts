@@ -16,7 +16,10 @@ export function levelShots(level: number): Conditions[] {
     return (seed >>> 0) / 4294967296;
   };
   const difficulty = (level - 1) / (levelCount - 1);
-  const targetScale = 1.75 - .65 * difficulty;
+  const normalSizeLevel = 15;
+  const targetScale = level <= normalSizeLevel
+    ? 1 + .5 * (normalSizeLevel - level) / (normalSizeLevel - 1)
+    : 1 - .25 * (level - normalSizeLevel) / (levelCount - normalSizeLevel);
   const timingScale = 1.3 - .3 * difficulty;
 
   return Array.from({ length: 7 }, (_, index) => {
@@ -35,7 +38,7 @@ export function levelShots(level: number): Conditions[] {
   });
 }
 
-export const levelRoundId = (level: number) => `campaign:v2:${level}`;
+export const levelRoundId = (level: number) => `campaign:v3:${level}`;
 const bestKey = 'daily-goals:campaign-best:v1';
 let sessionBest: Record<number, number> = {};
 
@@ -51,8 +54,9 @@ export function unlockedLevel(bests = levelBests()) {
 }
 
 export function saveLevelBest(level: number, shots: ShotResult[]) {
-  const bests = levelBests();
   const score = shots.reduce((sum, shot) => sum + shot.points, 0);
+  if (shots.length < 7 && score < levelGoal(level)) return;
+  const bests = levelBests();
   if (score <= (bests[level] ?? -1)) return;
   sessionBest = { ...bests, [level]: score };
   try { localStorage.setItem(bestKey, JSON.stringify(sessionBest)); } catch { /* Still unlocks for this session. */ }
