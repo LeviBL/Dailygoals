@@ -10,6 +10,8 @@ type Board = { rows: Standing[]; readFailed: boolean; postedScore: number | null
 export function GoalLeaderboard({ day, results }: { day: string; results: ShotResult[] }) {
   const { client, session, loading } = useSession();
   const playerId = session?.user.id;
+  const username = session?.user.user_metadata.username;
+  const hasUsername = typeof username === 'string' && /^[A-Za-z0-9_]{3,24}$/.test(username);
   const [board, setBoard] = useState<Board | null>(null);
   const [reload, setReload] = useState(0);
   const localScore = results.reduce((total, shot) => total + shot.points, 0);
@@ -20,7 +22,7 @@ export function GoalLeaderboard({ day, results }: { day: string; results: ShotRe
     async function load() {
       if (!client) return;
       setBoard(null);
-      const submission = playerId && results.length === 7
+      const submission = playerId && hasUsername && results.length === 7
         ? await client.rpc('submit_daily_leaderboard_score', { p_day: day, p_shots: results.map(shot => shot.points) })
         : null;
       const standings = await client.rpc('get_daily_leaderboard', { p_day: day });
@@ -34,7 +36,7 @@ export function GoalLeaderboard({ day, results }: { day: string; results: ShotRe
     }
     void load();
     return () => { active = false; };
-  }, [client, day, loading, playerId, reload, results]);
+  }, [client, day, hasUsername, loading, playerId, reload, results, username]);
 
   return (
     <section className="dg-panel rounded-2xl" aria-labelledby="leaderboard-title">
@@ -63,9 +65,10 @@ export function GoalLeaderboard({ day, results }: { day: string; results: ShotRe
           ))}</tbody>
         </table>}
 
-      {!loading && !session && <div className="mt-4 rounded-xl border border-[var(--dg-line)] bg-[var(--dg-paper)] p-3">
-        <p className="text-sm font-semibold">Your score: {localScore} / 700</p>
-        <Link to="/sign-in" className="dg-outline mt-2">Sign in to post your score</Link>
+      {!loading && !hasUsername && <div className="mt-4 rounded-xl border border-[var(--dg-line)] bg-[var(--dg-paper)] p-3">
+        <p className="text-sm font-extrabold">Pick a leaderboard username</p>
+        <p className="mt-1 text-xs text-[var(--dg-muted)]">{session ? 'Set a username and return here to post your score.' : 'Sign in or create an account, then choose a username to post your score.'}</p>
+        <Link to={session ? '/account' : '/sign-in'} className="dg-action mt-3">{session ? 'Set username' : 'Sign in to join'}</Link>
       </div>}
       {board?.postedScore != null && <p role="status" className="dg-panel-note mt-3">Your ranked score: <strong>{board.postedScore} / 700</strong>{board.postedScore !== localScore ? ' · First posted round' : ''}</p>}
       {board?.submitFailed && <p role="status" className="mt-3 text-sm text-[var(--dg-muted)]">Your score is still saved here. Refresh the standings to try posting again.</p>}

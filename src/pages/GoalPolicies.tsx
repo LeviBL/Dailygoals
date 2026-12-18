@@ -30,7 +30,7 @@ export function GoalPrivacy() {
       <h2>Information We Collect</h2>
       <p>Daily Goals may collect basic technical information, including your IP address, browser type, device information, and website usage.</p>
       <p>If you create an account, Supabase handles your email address and credentials for account access and password resets, and stores the username you choose. You can play without creating an account, and you can delete your account from the Account page.</p>
-      <p>Round history and level progress stay in your browser. If you’re signed in when viewing today’s completed scorecard, your total is posted to the daily leaderboard, which can show your username and score publicly. It never displays your email address.</p>
+      <p>Round history and level progress stay in your browser. If you’re signed in and have set a username, viewing today’s completed scorecard posts your total to the daily leaderboard. The leaderboard can show your username and score publicly, but never your email address.</p>
       <h2>How We Use Information</h2>
       <p>We use collected information to:</p>
       <ul className="list-disc space-y-1 pl-5">
