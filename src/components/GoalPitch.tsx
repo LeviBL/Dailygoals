@@ -60,15 +60,15 @@ export function GoalPitch({ conditions, phase, horizontal, vertical, result, bal
         <circle r="3" fill="#fff9dd"/>
       </g>
       {liningUp && <g fill="none" stroke={aimColor}>
-        <path d={`M${landingX} 83V${phase === 'horizontal' ? 281 : verticalY - 11}`} strokeWidth="1.7" strokeDasharray="4 5" opacity=".75"/>
-        {phase === 'horizontal' ? <path d={`M${horizontalX} 67H${landingX}v11m-5 0 5 5 5-5`} strokeWidth="2.2" strokeLinejoin="round"/> : <>
+        <path d={`M${landingX} 94V${phase === 'horizontal' ? 281 : Math.max(94, verticalY - 11)}`} strokeWidth="1.7" strokeDasharray="4 5" opacity=".75"/>
+        {phase === 'horizontal' ? <circle cx={landingX} cy="86" r="4" strokeWidth="2"/> : <>
           <path d={`M695 ${verticalY}H${landingX + 11}`} strokeWidth="1.4" strokeDasharray="4 5" opacity=".64"/>
           <circle cx={landingX} cy={verticalY} r="8" strokeWidth="2.4"/>
         </>}
       </g>}
       <g opacity={phase === 'horizontal' || phase === 'ready' ? 1 : .48}>
-        <path d="M226 67h448m-448-5v10m112-9v8m112-10v12m112-10v8m112-9v10" fill="none" stroke="#c6dfbd" strokeOpacity=".65" strokeWidth="1.4"/>
-        <path d={`M${horizontalX-11} 49h22l-11 15Z`} fill="#dafa6b"/>
+        <path d="M226 77h448m-448-4v8m112-7v6m112-7v8m112-7v6m112-7v8" fill="none" stroke="#c6dfbd" strokeOpacity=".65" strokeWidth="1.4"/>
+        <path d={`M${horizontalX-12} 62h24l-12 15Z`} fill="#dafa6b" stroke="#18342e" strokeWidth="1.5"/>
       </g>
       <g opacity={phase === 'vertical' ? 1 : .47}>
         <path d="M700 91v189m-5-189h10m-9 47h8m-10 48h12m-10 47h8m-9 47h10" fill="none" stroke="#c6dfbd" strokeOpacity=".8" strokeWidth="1.4"/>

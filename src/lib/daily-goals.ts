@@ -15,7 +15,7 @@ const profiles = [[12, 4], [15, 7], [18, 10], [21, 13], [24, 16], [27, 19], [30,
 
 export const idealPower = (distance: number) => .4 + (distance - 12) * .019;
 export const powerWindow = .09;
-export const windDrift = ({ wind, distance }: Pick<Conditions, 'distance' | 'wind'>, power: number) => wind * (1.8 + distance * .19) * (1.16 - power * .36);
+export const windDrift = ({ wind, distance }: Pick<Conditions, 'distance' | 'wind'>, power: number) => wind * (1.8 + distance * .212) * (1.16 - power * .36);
 
 function conditionsAt(index: number, random: () => number): Conditions {
   const [baseDistance, breeze] = profiles[index];

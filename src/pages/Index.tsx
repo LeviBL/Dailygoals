@@ -132,8 +132,15 @@ function DailyGame({ day }: { day: string }) {
                     {phase === 'power' || phase === 'flight' ? <><p>{phase === 'flight' ? 'Shot power' : game.charging && game.sweet ? 'Release now!' : 'Release in the green zone'}</p><div className="dg-meter" data-sweet={game.sweet} role="meter" aria-label="Shot power" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(game.power * 100)}><span style={{ width: `${game.power * 100}%` }}/><i style={{ left: `${(game.ideal - powerWindow) * 100}%`, width: `${powerWindow * 200}%` }}/></div></> : <><p>{phase === 'ready' ? 'Aim for the bullseye' : phase === 'horizontal' ? 'Line up the dotted guide' : phase === 'vertical' ? 'Line up the aiming circle' : 'Ready for the next shot?'}</p><small><kbd>Space</kbd> or tap the button</small></>}
                   </div>
                   <button ref={control} className="dg-action dg-shoot" data-sweet={game.charging && game.sweet} aria-disabled={phase === 'flight'}
-                    onClick={event => { if (phase !== 'flight' && phase !== 'power' && !(event.detail > 0 && event.timeStamp - lastPowerRelease.current < 250)) act(); }}
-                    onPointerDown={event => { if (phase === 'power' && event.isPrimary && event.button === 0) { event.currentTarget.setPointerCapture(event.pointerId); game.press(); } }}
+                    onClick={event => {
+                      if (phase === 'flight' || phase === 'power') return;
+                      if (event.detail === 0 || ((phase === 'ready' || phase === 'result') && event.timeStamp - lastPowerRelease.current >= 250)) act();
+                    }}
+                    onPointerDown={event => {
+                      if (!event.isPrimary || event.button !== 0) return;
+                      if (phase === 'horizontal' || phase === 'vertical') act();
+                      else if (phase === 'power') { event.currentTarget.setPointerCapture(event.pointerId); game.press(); }
+                    }}
                     onPointerUp={event => { if (phase === 'power' && event.currentTarget.hasPointerCapture(event.pointerId)) { lastPowerRelease.current = event.timeStamp; game.release(); } }}
                     onLostPointerCapture={game.cancel} onPointerCancel={game.cancel}>{phase === 'ready' ? <Play size={15} fill="currentColor"/> : phase === 'power' ? <Zap size={16}/> : <ArrowRight size={17}/>} {buttonText}</button>
                 </div>

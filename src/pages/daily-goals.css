@@ -37,7 +37,7 @@
 @media(min-width:640px){.dg-wrap{width:min(1160px,calc(100% - 56px))}.dg-header{padding:14px 0}.dg-main{padding-top:28px}.dg-intro{margin-bottom:23px}.dg-panel{padding:15px 17px}.dg-field-hud{inset:12px 14px auto;font-size:10px}.dg-field-hud span{padding:6px 8px}.dg-controls{padding:14px 16px 16px}.dg-steps{gap:8px}.dg-step{font-size:12px;gap:7px;min-height:38px}.dg-step svg{width:15px}.dg-control-row{margin-top:14px}.dg-control-copy p{font-size:15px}.dg-control-copy small{font-size:11px}.dg-shoot{min-width:155px;font-size:13px;padding-inline:14px}.dg-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.dg-scorecard{padding:29px 24px 17px}}
 .dg-field-conditions{top:auto;bottom:9px}
 @media(min-width:1024px){.dg-sidebar{grid-template-columns:1fr}.dg-layout{gap:17px}}
-@media(max-width:639px){.dg-pitch-wrap{overflow:hidden}.dg-pitch{width:128%;max-width:none;margin-inline:-14%}}
+@media(max-width:639px){.dg-pitch-wrap{overflow:hidden}.dg-pitch{width:128%;max-width:none;margin-inline:-14%}.dg-field-hud:not(.dg-field-conditions){top:4px}.dg-field-hud:not(.dg-field-conditions) span{padding-block:3px}}
 @media(max-width:375px){.dg-header-help span{display:none}.dg-header-help{width:42px}.dg-step svg{display:none}}
 @media(prefers-reduced-motion:reduce){.dg-result,.dg-net-hit,.dg-impact{animation:none}.dg-impact{opacity:.7}.dg-outline,.dg-action{transition:none}}
 

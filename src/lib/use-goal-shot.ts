@@ -18,13 +18,16 @@ export function useGoalShot(conditions: Conditions, muted: boolean, onShot: (sho
   const hAt = (ms: number) => sweep(ms, 3950);
   const vAt = (ms: number) => sweep(ms, 3400);
   const cue = (sound: Parameters<typeof playCue>[0]) => { if (!muted) playCue(sound); };
+  const elapsed = Math.max(0, frame - view.since);
+  const horizontal = view.phase === 'horizontal' ? hAt(elapsed) : view.h;
+  const vertical = view.phase === 'vertical' ? vAt(elapsed) : view.v;
 
   const press = () => {
     const s = state.current;
     const now = performance.now();
     if (s.phase === 'ready') update({ phase: 'horizontal', since: now });
-    if (s.phase === 'horizontal') { update({ phase: 'vertical', since: now, h: hAt(now - s.since) }); cue('lock'); }
-    if (s.phase === 'vertical') { update({ phase: 'power', since: now, v: vAt(now - s.since) }); cue('lock'); }
+    if (s.phase === 'horizontal') { update({ phase: 'vertical', since: now, h: horizontal }); cue('lock'); }
+    if (s.phase === 'vertical') { update({ phase: 'power', since: now, v: vertical }); cue('lock'); }
     if (s.phase === 'power' && s.charge === null) update({ charge: now });
   };
   const release = () => {
@@ -67,7 +70,6 @@ export function useGoalShot(conditions: Conditions, muted: boolean, onShot: (sho
     return () => cancelAnimationFrame(id);
   }, [view.phase, view.charge]);
 
-  const elapsed = Math.max(0, frame - view.since);
   const t = view.phase === 'result' ? 1 : view.phase === 'flight' ? Math.min(1, elapsed / duration(view.power)) : 0;
   const pointAt = (time: number) => {
     if (!view.shot) return { ...start, scale: 1 };
@@ -84,8 +86,7 @@ export function useGoalShot(conditions: Conditions, muted: boolean, onShot: (sho
   return {
     phase: view.phase, result: view.shot, ball: pointAt(t),
     trail: view.phase === 'flight' ? [.048, .092, .135, .174].filter(offset => t > offset).map(offset => pointAt(t - offset)) : [],
-    horizontal: view.phase === 'horizontal' ? hAt(elapsed) : view.h,
-    vertical: view.phase === 'vertical' ? vAt(elapsed) : view.v,
+    horizontal, vertical,
     power, ideal, charging: view.charge !== null, sweet: Math.abs(power - ideal) <= powerWindow,
     press, release, cancel, reset,
   };
