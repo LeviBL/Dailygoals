@@ -34,7 +34,7 @@ export function levelShots(level: number): Conditions[] {
     const height = 15 + 36 * difficulty;
     const top = Math.max(185 - height, goal.top + Math.max(rim, distanceDrop(distance) + 12));
     const bottom = Math.min(185 + height, goal.bottom - rim);
-    return { distance, wind, travel, targetScale, timingScale, x: Math.round(left + random() * (right - left)), y: Math.round(top + random() * (bottom - top)) };
+    return { distance, wind, travel, targetScale, bullseyeScale: .75, timingScale, x: Math.round(left + random() * (right - left)), y: Math.round(top + random() * (bottom - top)) };
   });
 }
 

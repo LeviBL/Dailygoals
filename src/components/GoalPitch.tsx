@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { Conditions, Phase, ShotResult } from '@/lib/daily-goals';
-import { goal, start, targetRings } from '@/lib/daily-goals';
+import { goal, ringRadius, start, targetRings } from '@/lib/daily-goals';
 
 type Point = { x: number; y: number; scale: number };
 interface Props {
@@ -17,6 +17,7 @@ interface Props {
 }
 
 export function GoalPitch({ conditions, targetX, phase, horizontal, vertical, result, ball, trail, charge, sweet }: Props) {
+  const { targetScale = 1, bullseyeScale = 1 } = conditions;
   const aimX = goal.left + horizontal * (goal.right - goal.left);
   const verticalY = goal.top + vertical * (goal.bottom - goal.top);
   const impact = phase === 'result' && result;
@@ -53,10 +54,10 @@ export function GoalPitch({ conditions, targetX, phase, horizontal, vertical, re
       </g>
       <path d="M226 280V91h448v189" fill="none" stroke="#163d2d" strokeWidth="11" strokeLinejoin="round" opacity=".45" transform="translate(2 3)"/>
       <path d="M226 280V91h448v189" fill="none" stroke="#f3f9e9" strokeWidth="7" strokeLinejoin="round" strokeLinecap="round"/>
-      <g transform={`translate(${targetX} ${conditions.y}) scale(${conditions.targetScale ?? 1})`}>
-        <circle r="38" fill="#183625" fillOpacity=".78"/>
-        {[...targetRings].reverse().map(ring => <circle key={ring.points} className={hitRing === ring ? 'dg-ring-hit' : undefined} r={ring.radius} fill={ring.color} fillOpacity={ring.points === 100 ? .82 : .28} stroke={ring.color} strokeWidth="2"/>)}
-        <circle r="3" fill="#fff9dd"/>
+      <g transform={`translate(${targetX} ${conditions.y})`}>
+        <circle r={38 * targetScale} fill="#183625" fillOpacity=".78"/>
+        {[...targetRings].reverse().map(ring => <circle key={ring.points} className={hitRing === ring ? 'dg-ring-hit' : undefined} r={ringRadius(ring, conditions)} fill={ring.color} fillOpacity={ring.points === 100 ? .82 : .28} stroke={ring.color} strokeWidth={2 * targetScale * (ring.points === 100 ? bullseyeScale : 1)}/>)}
+        <circle r={3 * targetScale * bullseyeScale} fill="#fff9dd"/>
       </g>
       {liningUp && <g fill="none" stroke="#f3fff2">
         <path d={`M${aimX} 98V${phase === 'horizontal' ? 281 : Math.max(98, verticalY - 11)}`} strokeWidth="1.7" strokeDasharray="4 5" opacity=".75"/>

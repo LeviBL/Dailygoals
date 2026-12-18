@@ -141,7 +141,7 @@ function ShotRound({ day, level }: { day: string; level?: number }) {
           {mode === 'practice' ? (
             <div><p className="dg-kicker dg-edition"><i/> TRAINING GROUND</p><h1>Practice<span>.</span></h1><p>Try new conditions without changing your daily score.</p></div>
           ) : level ? (
-            <div className="self-center"><Link to="/levels" className="dg-kicker dg-edition"><ArrowLeft size={13}/> All levels</Link><h1>Level {level}<span>.</span></h1><p>Score {levelGoal(level)} points in seven shots to clear it.</p></div>
+            <div className="self-center"><Link to="/levels" className="dg-kicker dg-edition"><ArrowLeft size={13}/> All levels</Link><h1 className="dg-level-heading">Level {level}</h1><p>Score {levelGoal(level)} points in up to seven shots to clear it.</p></div>
           ) : (
             <div className="self-center"><h1 className="sr-only">Daily Challenge</h1><p>Seven shots. Same conditions for everyone.</p></div>
           )}
