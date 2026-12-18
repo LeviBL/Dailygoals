@@ -178,7 +178,8 @@ function ShotRound({ day, level }: { day: string; level?: number }) {
             <div className="self-center"><h1 className="sr-only">Daily Challenge</h1><p>Seven shots. Same conditions for everyone.</p></div>
           )}
           {warmUp ? (phase !== 'result' && <button type="button" className="dg-outline" onClick={startDaily}>Skip to daily <ArrowRight size={15}/></button>)
-            : level ? <div className="dg-date">LEVEL {level} / {levelCount}</div> : <div className="dg-date"><CalendarDays size={16}/>{dayLabel(day)}<span>EST</span></div>}
+            : level ? <div className="ml-auto flex items-center gap-2"><div className="dg-date">LEVEL {level} / {levelCount}</div><button type="button" className="dg-outline" onClick={retry}>Restart level</button></div>
+            : <div className="dg-date"><CalendarDays size={16}/>{dayLabel(day)}<span>EST</span></div>}
         </div>
         {mode === 'score' ? (
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
