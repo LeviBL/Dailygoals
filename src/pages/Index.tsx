@@ -8,11 +8,22 @@ import { ArrowDownUp, ArrowLeft, ArrowRight, AudioLines, CalendarDays, CircleHel
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { GoalPitch } from '@/components/GoalPitch';
 import { GoalScorecard } from '@/components/GoalScorecard';
+import { GoalFirstShotDialog } from '@/components/GoalFirstShotDialog';
 import { useSession } from '@/components/SessionContextProvider';
 import { GoalLeaderboard } from '@/components/GoalLeaderboard';
-import { challengeDay, clearRound, dailyShots, dayLabel, powerWindow, practiceShot, readScore, saveAttempt, shotLabel, targetRings, type Phase, type ShotResult } from '@/lib/daily-goals';
+import { challengeDay, clearRound, dailyShots, dayLabel, hasSavedShots, powerWindow, practiceShot, readScore, saveAttempt, shotLabel, targetRings, type Conditions, type Phase, type ShotResult } from '@/lib/daily-goals';
 import { useGoalShot } from '@/lib/use-goal-shot';
 import './daily-goals.css';
+
+const tutorialKey = 'daily-goals:tutorial-seen';
+const tutorialShot: Conditions = { distance: 12, wind: 1, travel: 0, x: 460, y: 185, timingScale: 1.25 };
+let tutorialSeen = false;
+
+function shouldShowTutorial() {
+  if (typeof window === 'undefined' || tutorialSeen) return false;
+  try { if (localStorage.getItem(tutorialKey)) return false; } catch { /* Use session state. */ }
+  return !hasSavedShots();
+}
 
 const steps = [
   { label: 'Left / right', icon: MoveHorizontal, detail: 'Aim into the wind. The arrow shows your aim before the wind pushes the ball.' },
@@ -30,13 +41,21 @@ function ShotRound({ day, level }: { day: string; level?: number }) {
   const roundId = level ? levelRoundId(level) : day;
   const [results, setResults] = useState(() => readScore(roundId));
   const [shotIndex, setShotIndex] = useState(results.length);
-  const [mode, setMode] = useState<'round' | 'score' | 'practice'>(() => results.length >= 7 ? 'score' : 'round');
+  const [mode, setMode] = useState<'round' | 'score' | 'practice' | 'tutorial'>(() => results.length >= 7 ? 'score' : 'round');
+  const [showTutorial, setShowTutorial] = useState(() => !level && results.length === 0 && shouldShowTutorial());
   const [practiceConditions, setPracticeConditions] = useState(practiceShot);
   const [practiceIndex, setPracticeIndex] = useState(1);
   const [muted, setMuted] = useState(false);
   const [help, setHelp] = useState(false);
   const shots = useMemo(() => level ? levelShots(level) : dailyShots(day), [day, level]);
-  const conditions = mode === 'practice' ? practiceConditions : shots[Math.min(shotIndex, 6)];
+  const warmUp = mode === 'tutorial';
+  const practicing = warmUp || mode === 'practice';
+  const conditions = warmUp ? tutorialShot : mode === 'practice' ? practiceConditions : shots[Math.min(shotIndex, 6)];
+  useEffect(() => {
+    if (!showTutorial) return;
+    tutorialSeen = true;
+    try { localStorage.setItem(tutorialKey, '1'); } catch { /* Remember for this browser session. */ }
+  }, [showTutorial]);
   const game = useGoalShot(conditions, muted, (shot: ShotResult) => {
     if (mode !== 'round') return;
     const saved = saveAttempt(roundId, results, shot);
@@ -54,7 +73,18 @@ function ShotRound({ day, level }: { day: string; level?: number }) {
     setMode('round');
     game.reset();
   };
+  const startDaily = () => {
+    const saved = readScore(roundId);
+    setResults(saved);
+    setShotIndex(saved.length);
+    setMode(saved.length >= 7 ? 'score' : 'round');
+    game.reset();
+  };
   const next = () => {
+    if (warmUp) {
+      startDaily();
+      return;
+    }
     if (mode === 'practice') {
       setPracticeConditions(practiceShot(practiceConditions));
       setPracticeIndex(i => i + 1);
@@ -82,10 +112,11 @@ function ShotRound({ day, level }: { day: string; level?: number }) {
       } else game.press();
     } else game.press();
   };
-  const input = useRef({ act, release: game.release, cancel: game.cancel, enabled: true });
+  const controlsEnabled = !help && !showTutorial && mode !== 'score';
+  const input = useRef({ act, release: game.release, cancel: game.cancel, enabled: controlsEnabled });
   const control = useRef<HTMLButtonElement>(null);
   const lastPowerRelease = useRef(-Infinity);
-  useEffect(() => { input.current = { act, release: game.release, cancel: game.cancel, enabled: !help && mode !== 'score' }; });
+  useEffect(() => { input.current = { act, release: game.release, cancel: game.cancel, enabled: controlsEnabled }; });
   useEffect(() => {
     let held = false;
     const down = (event: KeyboardEvent) => {
@@ -110,8 +141,8 @@ function ShotRound({ day, level }: { day: string; level?: number }) {
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', blur); };
   }, []);
   const stage = phase === 'vertical' ? 1 : ['power', 'flight', 'result'].includes(phase) ? 2 : 0;
-  const displayShot = mode === 'practice' ? practiceIndex : shotIndex + 1;
-  const buttonText = phase === 'result' && last ? 'View scorecard' : phase === 'power' && game.charging ? 'Release to shoot' : phaseText[phase];
+  const displayShot = warmUp ? 1 : mode === 'practice' ? practiceIndex : shotIndex + 1;
+  const buttonText = phase === 'result' && warmUp ? 'Start daily challenge' : phase === 'result' && last ? 'View scorecard' : phase === 'power' && game.charging ? 'Release to shoot' : phaseText[phase];
   const result = phase === 'result' ? game.result : null;
   const windText = `${Math.abs(conditions.wind).toFixed(1)} MPH`;
   const WindArrow = conditions.wind < 0 ? ArrowLeft : ArrowRight;
@@ -119,6 +150,7 @@ function ShotRound({ day, level }: { day: string; level?: number }) {
 
   return (
     <div className="dg-shell">
+      {!level && <GoalFirstShotDialog open={showTutorial} skip={() => setShowTutorial(false)} practice={() => { setMode('tutorial'); setShowTutorial(false); }} restoreFocus={() => control.current?.focus({ preventScroll: true })}/>}
       <header className="dg-header">
         <div className="dg-wrap flex items-center justify-between gap-3">
           <GoalBrand/>
@@ -138,14 +170,15 @@ function ShotRound({ day, level }: { day: string; level?: number }) {
       </header>
       <main className="dg-wrap dg-main">
         <div className="dg-intro flex flex-wrap items-end justify-between gap-4">
-          {mode === 'practice' ? (
-            <div><p className="dg-kicker dg-edition"><i/> TRAINING GROUND</p><h1 className="dg-compact-heading">Practice</h1><p>Try new conditions without changing your daily score.</p></div>
+          {practicing ? (
+            <div><p className="dg-kicker dg-edition"><i/> TRAINING GROUND</p><h1 className="dg-compact-heading">{warmUp ? 'Warm-up shot' : 'Practice'}</h1><p>{warmUp ? 'One shot. It won’t count toward today’s score.' : 'Try new conditions without changing your daily score.'}</p></div>
           ) : level ? (
             <div className="self-center"><Link to="/levels" className="dg-kicker dg-edition"><ArrowLeft size={13}/> All levels</Link><h1 className="dg-compact-heading">Level {level}</h1><p>Score {levelGoal(level)} points in up to seven shots to clear it.</p></div>
           ) : (
             <div className="self-center"><h1 className="sr-only">Daily Challenge</h1><p>Seven shots. Same conditions for everyone.</p></div>
           )}
-          {level ? <div className="dg-date">LEVEL {level} / {levelCount}</div> : <div className="dg-date"><CalendarDays size={16}/>{dayLabel(day)}<span>EST</span></div>}
+          {warmUp ? (phase !== 'result' && <button type="button" className="dg-outline" onClick={startDaily}>Skip to daily <ArrowRight size={15}/></button>)
+            : level ? <div className="dg-date">LEVEL {level} / {levelCount}</div> : <div className="dg-date"><CalendarDays size={16}/>{dayLabel(day)}<span>EST</span></div>}
         </div>
         {mode === 'score' ? (
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -157,7 +190,7 @@ function ShotRound({ day, level }: { day: string; level?: number }) {
             <section className="dg-game rounded-2xl" aria-label="Shooting game">
               <div className="dg-pitch-wrap">
                 <GoalPitch conditions={conditions} targetX={game.targetX} phase={phase} horizontal={game.horizontal} vertical={game.vertical} result={game.result} ball={game.ball} trail={game.trail} charge={game.charging ? game.power : 0} sweet={game.sweet}/>
-                <div className="dg-field-hud"><span className="ml-auto">{mode === 'practice' ? 'PRACTICE ' : ''}SHOT {pad(displayShot)}{mode === 'round' && ' / 07'}</span></div>
+                <div className="dg-field-hud"><span className="ml-auto">{practicing ? 'PRACTICE ' : ''}SHOT {pad(displayShot)}{warmUp ? ' / 01' : mode === 'round' ? ' / 07' : ''}</span></div>
                 <div className="dg-field-hud dg-field-conditions"><span title="Distance"><Ruler size={14}/> {conditions.distance} m</span><span title={conditions.wind < 0 ? 'Wind blowing left' : 'Wind blowing right'}><Wind size={14}/> {windText} <WindArrow size={14}/></span></div>
                 <div className="dg-result-area" aria-live="polite">{result && <div className="dg-result" data-result={result.kind} data-bullseye={result.points === 100}>{result.points === 100 && <Sparkles size={20} aria-hidden="true"/>}<strong>{shotLabel(result)}</strong><span>+{result.points} PTS</span></div>}</div>
               </div>
@@ -165,7 +198,7 @@ function ShotRound({ day, level }: { day: string; level?: number }) {
                 <div className="dg-steps" aria-label="Aiming stages">{steps.map((step, i) => <div key={step.label} className="dg-step" data-active={stage === i} data-done={stage > i}><span>{pad(i + 1)}</span><step.icon size={15}/><strong>{step.label}</strong></div>)}</div>
                 <div className="dg-control-row">
                   <div className="dg-control-copy">
-                    {phase === 'power' || phase === 'flight' ? <><p>{phase === 'flight' ? 'Shot power' : game.charging && game.sweet ? 'Release now!' : 'Release in the green zone'}</p><div className="dg-meter" data-sweet={game.sweet} role="meter" aria-label="Shot power" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(game.power * 100)}><span style={{ width: `${game.power * 100}%` }}/><i style={{ left: `${(game.ideal - powerWindow) * 100}%`, width: `${powerWindow * 200}%` }}/></div></> : <><p>{phase === 'ready' ? (conditions.travel ? 'Final shot: moving target' : 'Aim for the bullseye') : phase === 'horizontal' ? 'Aim against the wind' : phase === 'vertical' ? 'Aim higher on longer shots' : 'Ready for the next shot?'}</p><small><kbd>Space</kbd> or tap the button</small></>}
+                    {phase === 'power' || phase === 'flight' ? <><p>{phase === 'flight' ? 'Shot power' : game.charging && game.sweet ? 'Release now!' : 'Release in the green zone'}</p><div className="dg-meter" data-sweet={game.sweet} role="meter" aria-label="Shot power" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(game.power * 100)}><span style={{ width: `${game.power * 100}%` }}/><i style={{ left: `${(game.ideal - powerWindow) * 100}%`, width: `${powerWindow * 200}%` }}/></div></> : <><p>{phase === 'ready' ? (conditions.travel ? 'Final shot: moving target' : 'Aim for the bullseye') : phase === 'horizontal' ? 'Aim against the wind' : phase === 'vertical' ? 'Aim higher on longer shots' : warmUp ? 'Warm-up complete.' : 'Ready for the next shot?'}</p><small><kbd>Space</kbd> or tap the button</small></>}
                   </div>
                   <button ref={control} className="dg-action dg-shoot" data-sweet={game.charging && game.sweet} aria-disabled={phase === 'flight'}
                     onClick={event => {
@@ -189,14 +222,14 @@ function ShotRound({ day, level }: { day: string; level?: number }) {
               </div>
             </section>
             <aside className="dg-sidebar grid gap-4" aria-label="Match information">
-              <section className="dg-panel rounded-2xl">
+              {!warmUp && <section className="dg-panel rounded-2xl">
                 <p className="dg-kicker dg-panel-tag"><AudioLines size={15}/> MATCH TRACKER</p>
                 <h2>{mode === 'practice' ? 'Practice run' : 'Your round'}</h2>
                 <div className="dg-match-score"><strong>{total}</strong><span> / 700 PTS</span></div>
                 <ol className="dg-round" aria-label="Round shot results">{Array.from({ length: 7 }, (_, i) => <li key={i} data-result={results[i]?.kind} data-bullseye={results[i]?.ring === 'Bullseye'} data-current={mode === 'round' && i === shotIndex && !results[i]} aria-label={`Shot ${i + 1}: ${results[i] ? `${shotLabel(results[i])}, ${results[i].points} points` : i === shotIndex && mode === 'round' ? 'Current' : 'Pending'}`}>{results[i]?.kind === 'target' ? <Crosshair size={15}/> : results[i]?.kind === 'goal' ? '✓' : results[i]?.kind === 'miss' ? '×' : i + 1}</li>)}</ol>
                 <p className="dg-panel-note">{results.length} of 7 shots taken{level ? ` · Goal: ${levelGoal(level)} pts` : ''}</p>
                 {mode === 'practice' && <button className="dg-outline mt-3" onClick={() => { game.reset(); setMode('score'); }}><ArrowLeft size={15}/> Daily scorecard</button>}
-              </section>
+              </section>}
               <section className="dg-panel rounded-2xl">
                 <p className="dg-kicker dg-panel-tag"><Crosshair size={15}/> TARGET POINTS</p>
                 <ul className="dg-ring-key">{targetRings.map(ring => <li key={ring.points}><span><i style={{ backgroundColor: ring.color }}/>{ring.label}</span><strong>{ring.points}</strong></li>)}</ul>

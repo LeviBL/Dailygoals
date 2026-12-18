@@ -76,6 +76,19 @@ export function resolveShot(conditions: Conditions, horizontal: number, vertical
 
 const storageKey = (round: string) => `daily-goals:v1:${round}`;
 const sessionRounds = new Map<string, ShotResult[]>();
+
+export function hasSavedShots() {
+  if (sessionRounds.size) return true;
+  const prefix = storageKey('');
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(prefix) && readScore(key.slice(prefix.length)).length > 0) return true;
+    }
+  } catch { /* Use session state when browser storage is unavailable. */ }
+  return false;
+}
+
 export function readScore(day: string): ShotResult[] {
   try {
     const stored = localStorage.getItem(storageKey(day));
