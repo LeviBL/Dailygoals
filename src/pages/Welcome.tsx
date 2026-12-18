@@ -10,11 +10,11 @@ export default function Welcome() {
   const opener = dailyShots(day)[0];
   const playLabel = completed === 7 ? 'View today’s scorecard' : completed ? 'Resume today’s seven' : 'Play Daily Goals';
   return (
-    <LaunchLayout>
+    <LaunchLayout light>
       <main className="dg-launch-wrap dg-launch-main">
         <section className="dg-launch-card" aria-labelledby="welcome-title">
           <div className="dg-launch-copy">
-            <p className="dg-launch-kicker"><CalendarDays size={14}/> {dayLabel(day)} <span>·</span> ET</p>
+            <p className="dg-launch-kicker"><CalendarDays size={14}/> {dayLabel(day)}</p>
             <h1 id="welcome-title">Today’s <em>Seven.</em></h1>
             <p className="dg-launch-lead">Seven shots at goal. One round a day. Same conditions for everyone.</p>
             <Link to="/play" className="dg-launch-play"><Play size={16} fill="currentColor"/> {playLabel} <ArrowRight size={17}/></Link>

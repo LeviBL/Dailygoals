@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 import { Goal, LogIn } from 'lucide-react';
 import './launch-layout.css';
 
-export function LaunchLayout({ children }: { children: ReactNode }) {
+export function LaunchLayout({ children, light = false }: { children: ReactNode; light?: boolean }) {
   return (
-    <div className="dg-launch">
+    <div className={light ? 'dg-launch dg-launch-light' : 'dg-launch'}>
       <header className="dg-launch-header">
         <div className="dg-launch-wrap flex items-center justify-between gap-3">
           <Link to="/" className="dg-launch-brand"><span><Goal size={22} strokeWidth={1.8}/></span> Daily Goals</Link>

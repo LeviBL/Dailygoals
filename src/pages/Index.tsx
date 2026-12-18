@@ -115,7 +115,11 @@ function DailyGame({ day }: { day: string }) {
       </header>
       <main className="dg-wrap dg-main">
         <div className="dg-intro flex flex-wrap items-end justify-between gap-4">
-          <div><p className="dg-kicker dg-edition"><i/> {mode === 'practice' ? 'TRAINING GROUND' : 'THE DAILY CHALLENGE'}</p><h1>{mode === 'practice' ? 'Practice' : 'Daily Challenge'}<span>.</span></h1><p>{mode === 'practice' ? 'Try new conditions without changing your daily score.' : 'Seven shots. Same conditions for everyone.'}</p></div>
+          {mode === 'practice' ? (
+            <div><p className="dg-kicker dg-edition"><i/> TRAINING GROUND</p><h1>Practice<span>.</span></h1><p>Try new conditions without changing your daily score.</p></div>
+          ) : (
+            <div className="self-center"><h1 className="sr-only">Daily Challenge</h1><p>Seven shots. Same conditions for everyone.</p></div>
+          )}
           <div className="dg-date"><CalendarDays size={16}/>{dayLabel(day)}<span>ET</span></div>
         </div>
         {mode === 'score' ? (
