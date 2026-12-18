@@ -1,23 +1,32 @@
 export type Phase = 'ready' | 'horizontal' | 'vertical' | 'power' | 'flight' | 'result';
 export type Outcome = 'target' | 'goal' | 'miss';
 export interface Conditions { distance: number; wind: number; x: number; y: number }
-export interface ShotResult { kind: Outcome; points: number; x: number; y: number }
+export interface ShotResult { kind: Outcome; points: number; x: number; y: number; ring?: (typeof targetRings)[number]['label'] }
 
 export const goal = { left: 226, right: 674, top: 91, bottom: 280 };
 export const start = { x: 450, y: 426 };
-export const utcDay = () => new Date().toISOString().slice(0, 10);
+const easternDate = new Intl.DateTimeFormat('en', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'America/New_York' });
+export function challengeDay(now = new Date()) {
+  const parts = Object.fromEntries(easternDate.formatToParts(now).map(({ type, value }) => [type, value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
 export const dayLabel = (day: string) => new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(day));
-const profiles = [[12, 1], [16, 3], [14, 2], [22, 5], [18, 4], [25, 5], [28, 6]];
+const profiles = [[12, 4], [15, 7], [18, 10], [21, 13], [24, 16], [27, 19], [30, 22]];
+
+export const idealPower = (distance: number) => .4 + (distance - 12) * .019;
+export const powerWindow = .09;
+export const windDrift = ({ wind, distance }: Pick<Conditions, 'distance' | 'wind'>, power: number) => wind * (1.8 + distance * .19) * (1.16 - power * .36);
 
 function conditionsAt(index: number, random: () => number): Conditions {
-  const [distance, breeze] = profiles[index];
-  const spread = 85 + index * 11;
-  return {
-    distance: distance + Math.floor(random() * 3),
-    wind: (breeze + Math.floor(random() * 2)) * (random() < .5 ? -1 : 1),
-    x: Math.round(450 + (random() * 2 - 1) * spread),
-    y: Math.round(184 + (random() * 2 - 1) * (36 + index * 4)),
-  };
+  const [baseDistance, breeze] = profiles[index];
+  const distance = baseDistance + Math.floor(random() * 3);
+  const wind = (breeze + Math.floor(random() * 3)) * (random() < .5 ? -1 : 1);
+  const drift = windDrift({ distance, wind }, idealPower(distance));
+  const spread = 88 + index * 11;
+  // Keep a centered strike possible even with the strongest crosswind.
+  const left = Math.max(450 - spread, goal.left + 26 + drift);
+  const right = Math.min(450 + spread, goal.right - 26 + drift);
+  return { distance, wind, x: Math.round(left + random() * (right - left)), y: Math.round(185 + (random() * 2 - 1) * (36 + index * 3.7)) };
 }
 
 export function dailyShots(day: string) {
@@ -31,21 +40,28 @@ export function dailyShots(day: string) {
   return profiles.map((_, index) => conditionsAt(index, random));
 }
 
-export const practiceShot = () => conditionsAt(Math.floor(Math.random() * profiles.length), Math.random);
-export const idealPower = (distance: number) => .46 + (distance - 12) * .021;
-export const windDrift = ({ wind, distance }: Conditions, power: number) => wind * (2 + distance * .25) * (1.25 - power * .4);
+export function practiceShot(previous?: Conditions) {
+  const available = profiles.map((_, i) => i).filter(i => !previous || previous.distance < profiles[i][0] || previous.distance > profiles[i][0] + 2);
+  return conditionsAt(available[Math.floor(Math.random() * available.length)], Math.random);
+}
+export const targetRings = [
+  { radius: 12, points: 100, label: 'Bullseye', color: '#ffe999' },
+  { radius: 23, points: 65, label: 'Inner ring', color: '#dafa6b' },
+  { radius: 34, points: 20, label: 'Outer rim', color: '#aaca73' },
+] as const;
 
 export function resolveShot(conditions: Conditions, horizontal: number, vertical: number, power: number): ShotResult {
   const ideal = idealPower(conditions.distance);
-  const drift = windDrift(conditions, power);
-  const x = goal.left + horizontal * (goal.right - goal.left) + drift;
-  const y = Math.min(384, goal.top + vertical * (goal.bottom - goal.top) + (ideal - power) * (160 + conditions.distance * 3));
-  const error = Math.hypot(conditions.x - x, conditions.y - y);
-  if (power < ideal * .55 || x < goal.left || x > goal.right || y < goal.top || y > goal.bottom) {
-    return { kind: 'miss', points: 0, x, y: power < ideal * .55 ? Math.max(y, 304) : y };
+  const powerError = ideal - power;
+  const lift = Math.sign(powerError) * Math.max(0, Math.abs(powerError) - powerWindow);
+  const x = goal.left + horizontal * (goal.right - goal.left) + windDrift(conditions, power);
+  const y = Math.min(384, goal.top + vertical * (goal.bottom - goal.top) + lift * (175 + conditions.distance * 3));
+  const short = power < ideal * .38;
+  if (short || x < goal.left || x > goal.right || y < goal.top || y > goal.bottom) {
+    return { kind: 'miss', points: 0, x, y: short ? Math.max(y, 326) : y };
   }
-  if (error <= 25) return { kind: 'target', points: 100, x, y };
-  return { kind: 'goal', points: Math.max(10, Math.round(85 - error / 2)), x, y };
+  const ring = targetRings.find(({ radius }) => Math.hypot(conditions.x - x, conditions.y - y) <= radius);
+  return { kind: ring ? 'target' : 'goal', points: ring?.points ?? 5, x, y, ring: ring?.label };
 }
 
 const storageKey = (day: string) => `daily-goals:v1:${day}`;
@@ -65,26 +81,31 @@ export function saveAttempt(day: string, previous: ShotResult[], shot: ShotResul
   return next;
 }
 
-export const outcomeLabel = { target: 'Target hit', goal: 'Goal', miss: 'Miss' };
+export function shotLabel(shot: ShotResult) {
+  if (shot.kind === 'target') return shot.ring ?? 'Target hit';
+  return shot.kind === 'goal' ? 'Goal' : 'Miss';
+}
 export const outcomeGlyph = { target: '🎯', goal: '⚽', miss: '✕' };
 
 let audio: AudioContext | undefined;
-export function playCue(cue: 'lock' | 'kick' | Outcome) {
+export function playCue(cue: 'lock' | 'kick' | 'sweet' | 'bullseye' | Outcome) {
   try {
     audio ??= new AudioContext();
     if (audio.state === 'suspended') void audio.resume().catch(() => {});
-    const notes = { lock: [480], kick: [105], target: [523, 659, 784], goal: [392, 523], miss: [190, 140] }[cue];
+    const notes = { lock: [510, 690], sweet: [890], kick: [160, 85], bullseye: [523, 659, 784, 1047, 1319], target: [523, 659, 784], goal: [392, 523], miss: [190, 140] }[cue];
     notes.forEach((frequency, i) => {
-      const time = audio.currentTime + i * .075;
+      const time = audio.currentTime + i * (cue === 'kick' || cue === 'lock' ? .032 : .068);
       const oscillator = audio.createOscillator();
       const volume = audio.createGain();
+      const decay = cue === 'bullseye' ? .26 : .16;
       oscillator.type = cue === 'kick' ? 'triangle' : 'sine';
       oscillator.frequency.setValueAtTime(frequency, time);
-      volume.gain.setValueAtTime(.085, time);
-      volume.gain.exponentialRampToValueAtTime(.001, time + .15);
+      if (cue === 'kick') oscillator.frequency.exponentialRampToValueAtTime(frequency * .42, time + .12);
+      volume.gain.setValueAtTime(cue === 'kick' ? .16 : .074, time);
+      volume.gain.exponentialRampToValueAtTime(.001, time + decay);
       oscillator.connect(volume).connect(audio.destination);
       oscillator.start(time);
-      oscillator.stop(time + .16);
+      oscillator.stop(time + decay + .01);
     });
   } catch { /* Sound is optional. */ }
 }

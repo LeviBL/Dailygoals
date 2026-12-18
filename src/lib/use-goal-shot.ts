@@ -1,21 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import { idealPower, playCue, resolveShot, start, windDrift } from './daily-goals';
+import { idealPower, playCue, powerWindow, resolveShot, start, windDrift } from './daily-goals';
 import type { Conditions, Phase, ShotResult } from './daily-goals';
 
 const initial = { phase: 'ready' as Phase, since: 0, h: .5, v: .5, charge: null as number | null, shot: null as ShotResult | null, power: 0 };
 const sweep = (ms: number, period: number) => .5 + .5 * Math.sin(ms / period * 2 * Math.PI);
-const chargeValue = (ms: number) => Math.min(1, Math.max(.08, ms / 1050));
+const chargeValue = (ms: number) => Math.min(1, Math.max(0, ms / 1500));
 
 export function useGoalShot(conditions: Conditions, muted: boolean, onShot: (shot: ShotResult) => void) {
   const state = useRef(initial);
   const [view, setView] = useState(initial);
   const [frame, setFrame] = useState(0);
+  const ideal = idealPower(conditions.distance);
   const update = (change: Partial<typeof initial>) => {
     state.current = { ...state.current, ...change };
     setView(state.current);
   };
-  const hAt = (ms: number) => sweep(ms, 2400 - (conditions.distance - 12) * 35);
-  const vAt = (ms: number) => sweep(ms, 2050 - (conditions.distance - 12) * 27);
+  const hAt = (ms: number) => sweep(ms, 3950);
+  const vAt = (ms: number) => sweep(ms, 3400);
   const cue = (sound: Parameters<typeof playCue>[0]) => { if (!muted) playCue(sound); };
 
   const press = () => {
@@ -38,20 +39,25 @@ export function useGoalShot(conditions: Conditions, muted: boolean, onShot: (sho
   };
   const cancel = () => { if (state.current.charge !== null) update({ charge: null }); };
   const reset = () => { setFrame(0); update(initial); };
-  const duration = (power: number) => 650 + conditions.distance * 10 - power * 260;
-  const runtime = useRef({ duration, cue });
-  useEffect(() => { runtime.current = { duration, cue }; });
+  const duration = (power: number) => 705 + conditions.distance * 9 - power * 300;
+  const runtime = useRef({ duration, cue, ideal });
+  useEffect(() => { runtime.current = { duration, cue, ideal }; });
 
   useEffect(() => {
     if (!['horizontal', 'vertical', 'power', 'flight'].includes(view.phase)) return;
     let id: number;
+    let playedSweet = false;
     const tick = (now: number) => {
       const s = state.current;
+      if (s.phase === 'power' && s.charge !== null && !playedSweet && chargeValue(now - s.charge) >= runtime.current.ideal - powerWindow) {
+        playedSweet = true;
+        runtime.current.cue('sweet');
+      }
       if (s.phase === 'flight' && now - s.since >= runtime.current.duration(s.power)) {
         const next = { ...s, phase: 'result' as const };
         state.current = next;
         setView(next);
-        if (s.shot) runtime.current.cue(s.shot.kind);
+        if (s.shot) runtime.current.cue(s.shot.points === 100 ? 'bullseye' : s.shot.kind);
         return;
       }
       setFrame(now);
@@ -63,20 +69,24 @@ export function useGoalShot(conditions: Conditions, muted: boolean, onShot: (sho
 
   const elapsed = Math.max(0, frame - view.since);
   const t = view.phase === 'result' ? 1 : view.phase === 'flight' ? Math.min(1, elapsed / duration(view.power)) : 0;
-  const travel = 1 - (1 - t) ** 1.5;
-  const drift = view.shot ? windDrift(conditions, view.power) : 0;
-  const ball = view.shot ? {
-    x: start.x + (view.shot.x - start.x - drift) * travel + drift * travel ** 2,
-    y: start.y + (view.shot.y - start.y) * travel - Math.sin(Math.PI * travel) * (38 + 32 * view.power),
-    scale: 1 - .73 * travel,
-  } : { ...start, scale: 1 };
+  const pointAt = (time: number) => {
+    if (!view.shot) return { ...start, scale: 1 };
+    const travel = 1 - (1 - Math.max(0, time)) ** 1.35;
+    const drift = windDrift(conditions, view.power);
+    return {
+      x: start.x + (view.shot.x - start.x - drift) * travel + drift * travel ** 2,
+      y: start.y + (view.shot.y - start.y) * travel - Math.sin(Math.PI * travel) * (42 + 31 * view.power),
+      scale: 1 - .73 * travel,
+    };
+  };
+  const power = view.charge !== null ? chargeValue(frame - view.charge) : view.power;
 
   return {
-    phase: view.phase, result: view.shot, ball,
+    phase: view.phase, result: view.shot, ball: pointAt(t),
+    trail: view.phase === 'flight' ? [.048, .092, .135, .174].filter(offset => t > offset).map(offset => pointAt(t - offset)) : [],
     horizontal: view.phase === 'horizontal' ? hAt(elapsed) : view.h,
     vertical: view.phase === 'vertical' ? vAt(elapsed) : view.v,
-    power: view.charge !== null ? chargeValue(frame - view.charge) : view.power,
-    ideal: idealPower(conditions.distance),
+    power, ideal, charging: view.charge !== null, sweet: Math.abs(power - ideal) <= powerWindow,
     press, release, cancel, reset,
   };
 }
