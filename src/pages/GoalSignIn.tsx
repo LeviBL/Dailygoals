@@ -1,30 +1,11 @@
 import { useState } from 'react';
-import { Auth } from '@supabase/auth-ui-react';
-import { ThemeSupa } from '@supabase/auth-ui-shared';
 import { ArrowRight, LockKeyhole } from 'lucide-react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { LaunchLayout } from '@/components/LaunchLayout';
+import { GoalAuthForm } from '@/components/GoalAuthForm';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { authErrorMessage, useSession } from '@/components/SessionContextProvider';
-
-const appearance = {
-  theme: ThemeSupa,
-  variables: {
-    default: {},
-    dark: {
-      colors: {
-        brand: '#dafa6b', brandAccent: '#e9ffa9', brandButtonText: '#18311d',
-        inputBackground: '#102a22', inputBorder: '#729282', inputBorderHover: '#9cb5a8',
-        inputBorderFocus: '#dafa6b', inputText: '#f7f5e9', inputLabelText: '#d9e5da',
-        inputPlaceholder: '#adc3b7', messageText: '#e0efcc', messageTextDanger: '#ffcbc0',
-      },
-      radii: { borderRadiusButton: '10px', inputBorderRadius: '10px' },
-      space: { buttonPadding: '12px 14px', inputPadding: '12px 14px' },
-      fontSizes: { baseBodySize: '14px', baseInputSize: '16px', baseButtonSize: '15px' },
-    },
-  },
-};
 
 export default function GoalSignIn({ mode = 'entry' }: { mode?: 'entry' | 'callback' | 'reset' | 'account' }) {
   const [params] = useSearchParams();
@@ -97,20 +78,7 @@ export default function GoalSignIn({ mode = 'entry' }: { mode?: 'entry' | 'callb
                   finally { setBusy(false); }
                 }}>{busy ? 'Signing out…' : 'Sign out'}</Button>
               </> : <>
-                <Auth
-                  key={view ?? 'sign-in'}
-                  supabaseClient={client}
-                  view={signUp ? 'sign_up' : forgot ? 'forgotten_password' : 'sign_in'}
-                  redirectTo={new URL(forgot ? '/reset-password' : '/auth/callback', window.location.origin).href}
-                  providers={[]}
-                  showLinks={false}
-                  appearance={appearance}
-                  theme="dark"
-                  localization={{ variables: {
-                    sign_up: { button_label: 'Create account', confirmation_text: 'Check your inbox for a link to confirm your email.' },
-                    forgotten_password: { button_label: 'Send reset link', confirmation_text: 'If an account uses this email, a reset link is on its way.' },
-                  } }}
-                />
+                <GoalAuthForm key={view ?? 'sign-in'} client={client} view={signUp ? 'create' : forgot ? 'forgot' : 'sign-in'}/>
                 {signUp || forgot ? <Link to="/sign-in" className="dg-launch-about">Back to sign in</Link>
                   : <div className="flex flex-wrap justify-between gap-x-4"><Link to="/sign-in?view=create" className="dg-launch-about">Create an account</Link><Link to="/sign-in?view=forgot" className="dg-launch-about">Forgot password?</Link></div>}
               </>}

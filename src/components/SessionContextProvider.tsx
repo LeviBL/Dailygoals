@@ -1,9 +1,19 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { isAuthApiError, type Session, type SupabaseClient } from '@supabase/supabase-js';
+import { isAuthError, type Session, type SupabaseClient } from '@supabase/supabase-js';
 
 export function authErrorMessage(error: unknown) {
-  if (isAuthApiError(error) && ['otp_expired', 'access_denied', 'bad_code_verifier'].includes(error.code ?? '')) {
-    return 'This link has expired or already been used. Request a new one and try again.';
+  if (isAuthError(error)) {
+    switch (error.code) {
+      case 'invalid_credentials': return 'That email or password didn’t work. Please try again.';
+      case 'email_not_confirmed': return 'Confirm your email first, then come back to sign in.';
+      case 'weak_password': return error.message;
+      case 'over_email_send_rate_limit':
+      case 'over_request_rate_limit': return 'Too many requests. Wait a moment and try again.';
+      case 'email_address_not_authorized': return 'This project’s email service can’t send to that address. Contact the site owner.';
+      case 'otp_expired':
+      case 'access_denied':
+      case 'bad_code_verifier': return 'This link has expired or already been used. Request a new one and try again.';
+    }
   }
   return 'We couldn’t complete that request. Please try again.';
 }
