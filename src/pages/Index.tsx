@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { GoalHomeFooter } from '@/components/GoalHomeFooter';
 import { GoalLevelResult } from '@/components/GoalLevelResult';
-import { levelCount, levelGoal, levelRoundId, levelShots, saveLevelBest } from '@/lib/goal-levels';
+import { levelCount, levelGoal, levelRoundId, levelShots, saveLevelBest, unlockedLevel } from '@/lib/goal-levels';
 import { GoalBrand } from '@/components/GoalBrand';
 import { ArrowDownUp, ArrowLeft, ArrowRight, AudioLines, CalendarDays, CircleHelp, CircleUserRound, Crosshair, MoveHorizontal, Play, Ruler, Sparkles, Volume2, VolumeX, Wind, Zap } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -225,7 +225,7 @@ const Index = () => {
 export function LevelRound() {
   const { level: routeLevel } = useParams();
   const level = Number(routeLevel);
-  if (!Number.isInteger(level) || level < 1 || level > levelCount) return <Navigate to="/levels" replace/>;
+  if (!Number.isInteger(level) || level < 1 || level > unlockedLevel()) return <Navigate to="/levels" replace/>;
   return <ShotRound key={level} day={challengeDay()} level={level}/>;
 }
 
