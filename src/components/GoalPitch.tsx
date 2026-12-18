@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { Conditions, Phase, ShotResult } from '@/lib/daily-goals';
-import { goal, horizontalRail, start, targetRings } from '@/lib/daily-goals';
+import { goal, start, targetRings } from '@/lib/daily-goals';
 
 type Point = { x: number; y: number; scale: number };
 interface Props {
@@ -17,14 +17,12 @@ interface Props {
 }
 
 export function GoalPitch({ conditions, targetX, phase, horizontal, vertical, result, ball, trail, charge, sweet }: Props) {
-  const rail = horizontalRail(conditions);
-  const landingX = rail.left + horizontal * (rail.right - rail.left);
+  const aimX = goal.left + horizontal * (goal.right - goal.left);
   const verticalY = goal.top + vertical * (goal.bottom - goal.top);
   const impact = phase === 'result' && result;
   const bullseye = impact && result.points === 100;
   const hitRing = impact && targetRings.find(ring => ring.points === result.points);
   const liningUp = phase === 'horizontal' || phase === 'vertical' || phase === 'power';
-  const aimColor = Math.abs(landingX - targetX) <= (phase === 'horizontal' ? 18 : 34) ? '#ddfb70' : '#f3fff2';
   return (
     <svg className="dg-pitch" data-bullseye={Boolean(bullseye)} viewBox="0 0 900 474" role="img" aria-label="Soccer pitch with a goal, scoring rings and timing indicators">
       <defs>
@@ -60,17 +58,15 @@ export function GoalPitch({ conditions, targetX, phase, horizontal, vertical, re
         {[...targetRings].reverse().map(ring => <circle key={ring.points} className={hitRing === ring ? 'dg-ring-hit' : undefined} r={ring.radius} fill={ring.color} fillOpacity={ring.points === 100 ? .82 : .28} stroke={ring.color} strokeWidth="2"/>)}
         <circle r="3" fill="#fff9dd"/>
       </g>
-      {liningUp && <g fill="none" stroke={aimColor}>
-        <path d={`M${landingX} 77V${phase === 'horizontal' ? 281 : Math.max(77, verticalY - 11)}`} strokeWidth="1.7" strokeDasharray="4 5" opacity=".75"/>
+      {liningUp && <g fill="none" stroke="#f3fff2">
+        <path d={`M${aimX} 98V${phase === 'horizontal' ? 281 : Math.max(98, verticalY - 11)}`} strokeWidth="1.7" strokeDasharray="4 5" opacity=".75"/>
         {phase !== 'horizontal' && <>
-          <path d={`M695 ${verticalY}H${landingX + 11}`} strokeWidth="1.4" strokeDasharray="4 5" opacity=".64"/>
-          <circle cx={landingX} cy={verticalY} r="8" strokeWidth="2.4"/>
+          <path d={`M695 ${verticalY}H${aimX + 11}`} strokeWidth="1.4" strokeDasharray="4 5" opacity=".64"/>
+          <circle cx={aimX} cy={verticalY} r="8" strokeWidth="2.4"/>
         </>}
       </g>}
       <g opacity={phase === 'horizontal' || phase === 'ready' ? 1 : .48}>
-        <path d={`M${rail.left} 77H${rail.right}`} stroke="#c6dfbd" strokeOpacity=".65" strokeWidth="1.4"/>
-        {[0, .25, .5, .75, 1].map(mark => <path key={mark} d={`M${rail.left + mark * (rail.right - rail.left)} 73v8`} stroke="#c6dfbd" strokeOpacity=".65" strokeWidth="1.4"/>)}
-        <path d={`M${landingX-12} 62h24l-12 15Z`} fill={phase === 'horizontal' ? aimColor : '#dafa6b'} stroke="#18342e" strokeWidth="1.5"/>
+        <path d={`M${aimX-12} 62h24l-12 15Z`} fill="#dafa6b" stroke="#18342e" strokeWidth="1.5"/>
       </g>
       <g opacity={phase === 'vertical' ? 1 : .47}>
         <path d="M700 91v189m-5-189h10m-9 47h8m-10 48h12m-10 47h8m-9 47h10" fill="none" stroke="#c6dfbd" strokeOpacity=".8" strokeWidth="1.4"/>

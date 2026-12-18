@@ -17,10 +17,7 @@ export const idealPower = (distance: number) => .4 + (distance - 12) * .019;
 export const powerWindow = .055;
 export const windDrift = ({ wind, distance }: Pick<Conditions, 'distance' | 'wind'>, power: number) => 1.25 * wind * (1.8 + distance * .212) * (1.16 - power * .36);
 
-export function horizontalRail(conditions: Pick<Conditions, 'distance' | 'wind'>) {
-  const drift = windDrift(conditions, idealPower(conditions.distance));
-  return { left: goal.left + Math.max(0, drift), right: goal.right + Math.min(0, drift), drift };
-}
+export const distanceDrop = (distance: number) => (distance - 12) * 1.65;
 
 export const targetXAt = ({ x, travel }: Conditions, elapsed: number) => x + travel * Math.sin(elapsed / 2600 * 2 * Math.PI);
 
@@ -28,11 +25,11 @@ function conditionsAt(index: number, random: () => number, direction: number, tr
   const [baseDistance, breeze] = profiles[index];
   const distance = baseDistance + Math.floor(random() * 3);
   const wind = (breeze + Math.floor(random() * 3)) * direction;
-  const rail = horizontalRail({ distance, wind });
+  const drift = windDrift({ distance, wind }, idealPower(distance));
   const spread = 88 + index * 11;
   // Leave room for the target's full sweep inside the reachable aim range.
-  const left = Math.max(450 - spread, rail.left + 26) + travel;
-  const right = Math.min(450 + spread, rail.right - 26) - travel;
+  const left = Math.max(450 - spread, goal.left + Math.max(0, drift) + 26) + travel;
+  const right = Math.min(450 + spread, goal.right + Math.min(0, drift) - 26) - travel;
   return { distance, wind, travel, x: Math.round(left + random() * (right - left)), y: Math.round(185 + (random() * 2 - 1) * (36 + index * 3.7)) };
 }
 
@@ -63,9 +60,8 @@ export function resolveShot(conditions: Conditions, horizontal: number, vertical
   const ideal = idealPower(conditions.distance);
   const powerError = ideal - power;
   const lift = Math.sign(powerError) * Math.max(0, Math.abs(powerError) - powerWindow);
-  const rail = horizontalRail(conditions);
-  const x = rail.left + horizontal * (rail.right - rail.left) + (windDrift(conditions, power) - rail.drift);
-  const y = Math.min(384, goal.top + vertical * (goal.bottom - goal.top) + lift * (175 + conditions.distance * 3));
+  const x = goal.left + horizontal * (goal.right - goal.left) + windDrift(conditions, power);
+  const y = Math.min(384, goal.top + vertical * (goal.bottom - goal.top) + distanceDrop(conditions.distance) + lift * (175 + conditions.distance * 3));
   const short = power < ideal * .38;
   if (short || x < goal.left || x > goal.right || y < goal.top || y > goal.bottom) {
     return { kind: 'miss', points: 0, x, y: short ? Math.max(y, 326) : y };
