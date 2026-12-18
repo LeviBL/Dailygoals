@@ -7,7 +7,7 @@ export function GoalLeaderboard({ day, score }: { day: string; score: number }) 
     <section className="dg-panel rounded-2xl" aria-labelledby="leaderboard-title">
       <p className="dg-kicker dg-panel-tag"><Trophy size={16}/> STANDINGS</p>
       <h2 id="leaderboard-title">Daily leaderboard</h2>
-      <p className="dg-panel-note">{dayLabel(day)} · UTC</p>
+      <p className="dg-panel-note">{dayLabel(day)} · EST</p>
       <table className="mt-4 w-full border-collapse text-sm">
         <thead className="text-left text-xs text-[#526658]">
           <tr className="border-b border-[#dce4d8]"><th scope="col" className="pb-2">Rank</th><th scope="col" className="pb-2">Player</th><th scope="col" className="pb-2 text-right">Score</th></tr>

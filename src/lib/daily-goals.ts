@@ -5,9 +5,12 @@ export interface ShotResult { kind: Outcome; points: number; x: number; y: numbe
 
 export const goal = { left: 226, right: 674, top: 91, bottom: 280 };
 export const start = { x: 450, y: 426 };
-export const challengeDay = (now = new Date()) => now.toISOString().slice(0, 10);
-export const dayLabel = (day: string) => new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(day));
-const profiles = [[12, 14], [15, 23], [18, 32], [21, 41], [24, 50], [27, 60], [30, 74]];
+const estOffset = 5 * 60 * 60 * 1000;
+export const challengeDay = (now = new Date()) => new Date(now.getTime() - estOffset).toISOString().slice(0, 10);
+const dayFormatter = new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Etc/GMT+5' });
+export const dayLabel = (day: string) => dayFormatter.format(new Date(Date.parse(day) + estOffset));
+const distanceBands = [[12, 14], [15, 17], [18, 21], [22, 24], [25, 28], [29, 31], [32, 35]];
+const breezes = [14, 23, 32, 41, 50, 60, 74];
 
 export const effectiveDistance = (distance: number) => 12 + (distance - 12) * .85;
 export const idealPower = (distance: number) => .4 + (effectiveDistance(distance) - 12) * .019;
@@ -18,16 +21,18 @@ export const distanceDrop = (distance: number) => (effectiveDistance(distance) -
 
 export const targetXAt = ({ x, travel }: Conditions, elapsed: number) => x + travel * Math.sin(elapsed / 2600 * 2 * Math.PI);
 
-function conditionsAt(index: number, random: () => number, direction: number, travel = 0): Conditions {
-  const [baseDistance, breezeTenthsMph] = profiles[index];
-  const distance = baseDistance + Math.floor(random() * 3);
-  const wind = (breezeTenthsMph + Math.floor(random() * 7)) * direction / 10;
+function conditionsAt(index: number, random: () => number, direction: number, travel = 0, distanceIndex = index): Conditions {
+  const [minDistance, maxDistance] = distanceBands[distanceIndex];
+  const distance = minDistance + Math.floor(random() * (maxDistance - minDistance + 1));
+  const wind = (breezes[index] + Math.floor(random() * 7)) * direction / 10;
   const drift = windDrift({ distance, wind }, idealPower(distance));
   const spread = 88 + index * 11;
   // Leave room for the target's full sweep inside the reachable aim range.
   const left = Math.max(450 - spread, goal.left + Math.max(0, drift) + 26) + travel;
   const right = Math.min(450 + spread, goal.right + Math.min(0, drift) - 26) - travel;
-  return { distance, wind, travel, x: Math.round(left + random() * (right - left)), y: Math.round(185 + (random() * 2 - 1) * (36 + index * 3.7)) };
+  const height = 36 + index * 3.7;
+  const top = Math.max(185 - height, goal.top + distanceDrop(distance) + 8);
+  return { distance, wind, travel, x: Math.round(left + random() * (right - left)), y: Math.round(top + random() * (185 + height - top)) };
 }
 
 export function dailyShots(day: string) {
@@ -38,12 +43,14 @@ export function dailyShots(day: string) {
     seed ^= seed << 5;
     return (seed >>> 0) / 4294967296;
   };
-  const direction = Math.floor(Date.parse(day) / 86400000) % 2 ? 1 : -1;
-  return profiles.map((_, index) => conditionsAt(index, random, index % 2 ? -direction : direction, index === profiles.length - 1 ? 52 : 0));
+  const direction = Math.floor(Date.parse(day) / 86_400_000) % 2 ? 1 : -1;
+  const swap = Math.floor(random() * 2);
+  const order = [0, 4, 2, 5 + swap, 1, 6 - swap, 3];
+  return order.map((distanceIndex, index) => conditionsAt(index, random, index % 2 ? -direction : direction, index === 6 ? 52 : 0, distanceIndex));
 }
 
 export function practiceShot(previous?: Conditions) {
-  const available = profiles.map((_, i) => i).filter(i => !previous || previous.distance < profiles[i][0] || previous.distance > profiles[i][0] + 2);
+  const available = distanceBands.flatMap(([min, max], i) => !previous || previous.distance < min || previous.distance > max ? [i] : []);
   const direction = previous ? -Math.sign(previous.wind) : Math.random() < .5 ? -1 : 1;
   return conditionsAt(available[Math.floor(Math.random() * available.length)], Math.random, direction);
 }

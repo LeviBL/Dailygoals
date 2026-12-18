@@ -7,7 +7,7 @@ export function GoalScorecard({ day, results, practice, level }: { day: string; 
   const total = results.reduce((sum, shot) => sum + shot.points, 0);
   const hits = results.filter(shot => shot.kind === 'target').length;
   const accuracy = Math.round(hits / 7 * 100);
-  const roundLabel = level ? `Level ${level}` : `${dayLabel(day)} UTC`;
+  const roundLabel = level ? `Level ${level}` : `${dayLabel(day)} EST`;
   const shareText = `Daily Goals · ${roundLabel}\n${total}/700 points · ${hits}/7 targets · ${accuracy}% accuracy\n${results.map(shot => `${outcomeGlyph[shot.kind]}${shot.points}`).join(' ')}`;
   async function share() {
     try {
@@ -33,7 +33,7 @@ export function GoalScorecard({ day, results, practice, level }: { day: string; 
         <button className="dg-action" onClick={share}><Share2 size={16}/> Share score</button>
         {practice && <button className="dg-outline" onClick={practice}><RotateCcw size={16}/> Play practice</button>}
       </div>
-      {copyStatus === 'manual' ? <textarea className="dg-share-text" aria-label="Copy your score" readOnly value={shareText} onFocus={e => e.currentTarget.select()}/> : <p className="dg-share-status" role="status">{copyStatus || (level ? 'Level scores are separate from the daily challenge.' : 'Come back at midnight UTC for a fresh challenge.')}</p>}
+      {copyStatus === 'manual' ? <textarea className="dg-share-text" aria-label="Copy your score" readOnly value={shareText} onFocus={e => e.currentTarget.select()}/> : <p className="dg-share-status" role="status">{copyStatus || (level ? 'Level scores are separate from the daily challenge.' : 'Come back at midnight EST for a fresh challenge.')}</p>}
     </section>
   );
 }

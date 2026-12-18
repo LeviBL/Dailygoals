@@ -125,7 +125,7 @@ function ShotRound({ day, level }: { day: string; level?: number }) {
               <DialogContent className="dg-dialog max-w-[calc(100%-2rem)] rounded-2xl sm:max-w-md">
                 <DialogHeader><DialogTitle className="text-2xl font-black">How to play</DialogTitle><DialogDescription className="text-[#526658]">Seven shots. Aim for the center of the target: 100 for a bullseye, 65 for the inner ring, 20 for the outer rim, 5 for a goal, and 0 for a miss.</DialogDescription></DialogHeader>
                 <Instructions/>
-                <p className="text-sm text-[#526658]">Use the on-screen button or <kbd>Space</kbd>. {level ? `This level takes ${levelGoal(level)} points to clear.` : 'The daily challenge resets at midnight UTC.'}</p>
+                <p className="text-sm text-[#526658]">Use the on-screen button or <kbd>Space</kbd>. {level ? `This level takes ${levelGoal(level)} points to clear.` : 'The daily challenge resets at midnight EST.'}</p>
               </DialogContent>
             </Dialog>
             <button className="dg-outline dg-sound" onClick={() => setMuted(!muted)} aria-label={muted ? 'Unmute sound' : 'Mute sound'} title={muted ? 'Unmute sound' : 'Mute sound'}>{muted ? <VolumeX size={18}/> : <Volume2 size={18}/>}</button>
@@ -141,7 +141,7 @@ function ShotRound({ day, level }: { day: string; level?: number }) {
           ) : (
             <div className="self-center"><h1 className="sr-only">Daily Challenge</h1><p>Seven shots. Same conditions for everyone.</p></div>
           )}
-          {level ? <div className="dg-date">LEVEL {level} / {levelCount}</div> : <div className="dg-date"><CalendarDays size={16}/>{dayLabel(day)}<span>UTC</span></div>}
+          {level ? <div className="dg-date">LEVEL {level} / {levelCount}</div> : <div className="dg-date"><CalendarDays size={16}/>{dayLabel(day)}<span>EST</span></div>}
         </div>
         {mode === 'score' ? (
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">

@@ -5,15 +5,15 @@ import { StaticRouter } from 'react-router-dom/server.js';
 import { AppRoutes } from './App';
 
 const pages = [
-  ['/', 'Daily Goals — The Daily Soccer Game', 'Take your seven daily shots or work through 50 levels in this free browser soccer game.'],
+  ['/', 'Daily Goals — The Daily Soccer Game', 'Take your seven daily shots or work through 30 levels in this free browser soccer game.'],
   ['/play', 'Play Today’s Daily Goals', 'Take today’s seven soccer penalty shots. Every player gets the same round.'],
   ['/about', 'About Daily Goals', 'Learn how the daily soccer penalty challenge works and who made it.'],
   ['/how-to-play', 'How to Play Daily Goals', 'Learn how to aim, release the power meter, and score in Daily Goals.'],
   ['/guides', 'Daily Goals Guides', 'Read the wind, control your power, and lead moving targets.'],
   ['/strategy-guide', 'Daily Goals Strategy Guide', 'Get better at soccer penalties with practical tips on direction, height, and power.'],
-  ['/faq', 'Daily Goals FAQ', 'Answers to ten questions about daily shots, scoring, practice, and the midnight UTC reset.'],
+  ['/faq', 'Daily Goals FAQ', 'Answers to ten questions about daily shots, scoring, practice, and the midnight EST reset.'],
   ['/archive', 'Daily Goals Course Archive', 'Look up the seven daily shots and their conditions, starting December 17, 2026.'],
-  ['/levels', 'Daily Goals Levels', 'Play 50 soccer levels with seven shots each. Clear the point target to unlock the next level.'],
+  ['/levels', 'Daily Goals Levels', 'Play 30 soccer levels with seven shots each. Clear the point target to unlock the next level.'],
   ['/contact', 'Contact Daily Goals', 'Contact the Daily Goals team with a question, score issue, or bug report.'],
   ['/terms', 'Daily Goals Terms and Conditions', 'Read the terms for using the Daily Goals website and playing the game.'],
   ['/privacy', 'Daily Goals Privacy Policy', 'Learn how Daily Goals may collect and use information when you visit or play.'],

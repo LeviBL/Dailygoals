@@ -1,8 +1,7 @@
 import { distanceDrop, goal, idealPower, windDrift, type Conditions, type ShotResult } from './daily-goals';
 
-export const levelCount = 50;
-export const levelGoal = (level: number) => 70 + (level - 1) * 5;
-export const levelNames = ['Warm-ups', 'Find your range', 'Read the wind', 'On the move', 'The final stretch'];
+export const levelCount = 30;
+export const levelGoal = (level: number) => 70 + Math.round((level - 1) * 8 / 5) * 5;
 
 export function levelShots(level: number): Conditions[] {
   let seed = Math.imul(level, 0x9e3779b1) >>> 0;
@@ -19,7 +18,7 @@ export function levelShots(level: number): Conditions[] {
   return Array.from({ length: 7 }, (_, index) => {
     const distance = 12 + Math.round(difficulty * 11 + index * (.55 + difficulty * .28) + random() * 3);
     const wind = Math.round((.5 + difficulty * (3.3 + index * .38) + random() * (.9 + difficulty * .6)) * 10) / 10 * ((level + index) % 2 ? -1 : 1);
-    const travel = (level >= 16 && index === 6) || (level >= 37 && index === 3) ? 21 + Math.round(23 * difficulty) : 0;
+    const travel = (level >= 10 && index === 6) || (level >= 23 && index === 3) ? 21 + Math.round(23 * difficulty) : 0;
     const spread = 40 + difficulty * 99 + index * 2;
     const drift = windDrift({ distance, wind }, idealPower(distance));
     const rim = 34 * targetScale + 5;
@@ -32,7 +31,7 @@ export function levelShots(level: number): Conditions[] {
   });
 }
 
-export const levelRoundId = (level: number) => `campaign:${level}`;
+export const levelRoundId = (level: number) => `campaign:v2:${level}`;
 const bestKey = 'daily-goals:campaign-best:v1';
 let sessionBest: Record<number, number> = {};
 

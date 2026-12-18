@@ -11,7 +11,7 @@ export default function GoalArchive() {
   const dates = Array.from({ length: Math.max(0, daysSinceLaunch + 1) }, (_, i) => new Date(Date.parse(today) - i * 86_400_000).toISOString().slice(0, 10));
   const requested = params.get('day');
   const day = requested && dates.includes(requested) ? requested : today;
-  if (dates.length === 0) return <GoalInfoPage section="Since December 17, 2026" title="Daily course archive" intro="The course archive opens on December 17, 2026." play><p>Course dates follow the daily reset at midnight UTC.</p></GoalInfoPage>;
+  if (dates.length === 0) return <GoalInfoPage section="Since December 17, 2026" title="Daily course archive" intro="The course archive opens on December 17, 2026." play><p>Course dates follow the daily reset at midnight EST.</p></GoalInfoPage>;
   const shots = dailyShots(day);
   const score = readScore(day);
   return (

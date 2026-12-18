@@ -73,7 +73,7 @@ const questions = [
   ['How does scoring work?', 'Your score depends on how accurately you hit the target. Direct hits earn the most points, while shots that land close to the target can still earn partial credit.'],
   ['What happens after I finish all seven shots?', 'You’ll receive a scorecard showing your overall score, targets hit, accuracy, and the results of all seven attempts. You can share it with friends and compare results.'],
   ['What is Practice Mode?', 'Practice Mode lets you keep shooting after completing the daily challenge. You’ll face new combinations of distances, wind, and target positions, but practice scores won’t count toward the daily challenge.'],
-  ['When does the daily challenge reset?', 'A new Daily Goals challenge becomes available every day at midnight UTC. Everyone around the world gets the same new set of seven shots.'],
+  ['When does the daily challenge reset?', 'A new Daily Goals challenge becomes available every day at midnight EST. Everyone around the world gets the same new set of seven shots.'],
 ];
 
 export function GoalFaq() {
