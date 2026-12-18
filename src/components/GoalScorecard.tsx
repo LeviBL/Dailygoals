@@ -1,19 +1,27 @@
 import { useState } from 'react';
-import { Crosshair, RotateCcw, Share2, Trophy } from 'lucide-react';
+import { Check, Copy, Crosshair, RotateCcw, Share2, Trophy } from 'lucide-react';
 import { dayLabel, outcomeGlyph, shotLabel, type ShotResult } from '@/lib/daily-goals';
 
+const dailyPlayUrl = 'https://dailygoals-alpha.vercel.app/play';
+
 export function GoalScorecard({ day, results, practice, level }: { day: string; results: ShotResult[]; practice?: () => void; level?: number }) {
-  const [copyStatus, setCopyStatus] = useState('');
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'shared' | 'manual'>('idle');
   const total = results.reduce((sum, shot) => sum + shot.points, 0);
   const hits = results.filter(shot => shot.kind === 'target').length;
   const accuracy = Math.round(hits / 7 * 100);
   const roundLabel = level ? `Level ${level}` : `${dayLabel(day)} EST`;
-  const shareText = `Daily Goals · ${roundLabel}\n${total}/700 points · ${hits}/7 targets · ${accuracy}% accuracy\n${results.map(shot => `${outcomeGlyph[shot.kind]}${shot.points}`).join(' ')}`;
+  const breakdown = results.map(shot => `${outcomeGlyph[shot.kind]}${shot.points}`).join(' ');
+  const scoreText = `Daily Goals · ${roundLabel}\n${total}/700 points · ${hits}/7 targets · ${accuracy}% accuracy\n${breakdown}`;
+  const shareText = level ? scoreText : `${scoreText}\n\nPlay Daily Goals: ${dailyPlayUrl}`;
   async function share() {
     try {
-      if (navigator.share) await navigator.share({ title: 'Daily Goals', text: shareText });
-      else await navigator.clipboard.writeText(shareText);
-      setCopyStatus(navigator.share ? 'Score shared.' : 'Score copied to clipboard.');
+      if (level && navigator.share) {
+        await navigator.share({ title: 'Daily Goals', text: shareText });
+        setCopyStatus('shared');
+      } else {
+        await navigator.clipboard.writeText(shareText);
+        setCopyStatus('copied');
+      }
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) setCopyStatus('manual');
     }
@@ -30,10 +38,18 @@ export function GoalScorecard({ day, results, practice, level }: { day: string; 
         {results.map((shot, i) => <li key={i} data-result={shot.kind} data-bullseye={shot.ring === 'Bullseye'} aria-label={`Shot ${i + 1}: ${shotLabel(shot)}, ${shot.points} points`}><small>0{i + 1}</small><span aria-hidden="true">{outcomeGlyph[shot.kind]}</span><strong>{shot.points}</strong></li>)}
       </ol>
       <div className="flex flex-wrap justify-center gap-2">
-        <button className="dg-action" onClick={share}><Share2 size={16}/> Share score</button>
+        <button type="button" className="dg-action" onClick={share}>
+          {level ? <><Share2 size={16}/> Share score</> : copyStatus === 'copied' ? <><Check size={16}/> Copied!</> : <><Copy size={16}/> Copy score</>}
+        </button>
         {practice && <button className="dg-outline" onClick={practice}><RotateCcw size={16}/> Play practice</button>}
       </div>
-      {copyStatus === 'manual' ? <textarea className="dg-share-text" aria-label="Copy your score" readOnly value={shareText} onFocus={e => e.currentTarget.select()}/> : <p className="dg-share-status" role="status">{copyStatus || (level ? 'Level scores are separate from the daily challenge.' : 'Come back at midnight EST for a fresh challenge.')}</p>}
+      <p className="dg-share-status" role="status">
+        {copyStatus === 'copied' ? (level ? 'Score copied to clipboard.' : 'Score and game link copied.')
+          : copyStatus === 'shared' ? 'Score shared.'
+          : copyStatus === 'manual' ? 'Automatic copy wasn’t available. Select the text below to copy it.'
+          : level ? 'Level scores are separate from the daily challenge.' : 'Copies your score and a link to play.'}
+      </p>
+      {copyStatus === 'manual' && <textarea className="dg-share-text" aria-label="Score to copy" readOnly value={shareText} onFocus={e => e.currentTarget.select()}/>}
     </section>
   );
 }

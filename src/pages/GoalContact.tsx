@@ -10,7 +10,7 @@ export default function GoalContact() {
       <h2>If you’re reporting a bug</h2>
       <p>Include the round date, shot number, and what happened. It helps to know your device and browser, and whether you were using Space or the on-screen button. A screenshot is welcome if it shows the problem.</p>
       <h2>If it’s about your score</h2>
-      <p>Include the round date and the score you saw. If the scorecard is still visible, use Share score to copy it and include it in your email. Please don’t send passwords or other sensitive information.</p>
+      <p>Include the round date and the score you saw. You can use Copy score on your daily scorecard to paste the result into your email. Please don’t send passwords or other sensitive information.</p>
     </GoalInfoPage>
   );
 }
