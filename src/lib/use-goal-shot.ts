@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { distanceDrop, idealPower, playCue, powerWindow, resolveShot, start, targetXAt, windDrift } from './daily-goals';
+import { distanceDrop, effectiveDistance, idealPower, playCue, powerWindow, resolveShot, start, targetXAt, windDrift } from './daily-goals';
 import type { Conditions, Phase, ShotResult } from './daily-goals';
 
 const initial = { phase: 'ready' as Phase, since: 0, motionSince: 0, h: .5, v: .5, charge: null as number | null, shot: null as ShotResult | null, power: 0 };
@@ -47,7 +47,7 @@ export function useGoalShot(conditions: Conditions, muted: boolean, onShot: (sho
     setFrame(now);
     update(startAiming ? { ...initial, phase: 'horizontal', since: now, motionSince: now } : initial);
   };
-  const duration = (power: number) => 705 + conditions.distance * 9 - power * 300;
+  const duration = (power: number) => 705 + effectiveDistance(conditions.distance) * 9 - power * 300;
   const runtime = useRef({ duration, cue, ideal });
   useEffect(() => { runtime.current = { duration, cue, ideal }; });
 

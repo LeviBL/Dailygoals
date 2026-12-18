@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowDownUp, ArrowLeft, ArrowRight, AudioLines, CalendarDays, CircleHelp, Crosshair, Goal, MoveHorizontal, Play, Ruler, Sparkles, Volume2, VolumeX, Wind, Zap } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { GoalPitch } from '@/components/GoalPitch';
 import { GoalScorecard } from '@/components/GoalScorecard';
+import { GoalLeaderboard } from '@/components/GoalLeaderboard';
 import { challengeDay, dailyShots, dayLabel, powerWindow, practiceShot, readScore, saveAttempt, shotLabel, targetRings, type Phase, type ShotResult } from '@/lib/daily-goals';
 import { useGoalShot } from '@/lib/use-goal-shot';
 import './daily-goals.css';
@@ -90,14 +92,14 @@ function DailyGame({ day }: { day: string }) {
   const displayShot = mode === 'practice' ? practiceIndex : shotIndex + 1;
   const buttonText = phase === 'result' && last ? 'View scorecard' : phase === 'power' && game.charging ? 'Release to shoot' : phaseText[phase];
   const result = phase === 'result' ? game.result : null;
-  const windText = `${(Math.abs(conditions.wind) * 0.621371).toFixed(1)} MPH`;
+  const windText = `${Math.abs(conditions.wind).toFixed(1)} MPH`;
   const WindArrow = conditions.wind < 0 ? ArrowLeft : ArrowRight;
 
   return (
     <div className="dg-shell">
       <header className="dg-header">
         <div className="dg-wrap flex items-center justify-between gap-3">
-          <div className="dg-brand"><span className="dg-brand-mark"><Goal size={23} strokeWidth={2.2}/></span><span>DAILY<span className="dg-brand-accent">GOALS</span><small>THE DAILY PENALTY GAME</small></span></div>
+          <Link to="/" className="dg-brand" aria-label="Daily Goals home"><span className="dg-brand-mark"><Goal size={23} strokeWidth={2.2}/></span><span>DAILY<span className="dg-brand-accent">GOALS</span><small>THE DAILY PENALTY GAME</small></span></Link>
           <div className="flex items-center gap-2">
             <Dialog open={help} onOpenChange={open => { if (open) game.cancel(); setHelp(open); }}>
               <DialogTrigger asChild><button className="dg-outline dg-header-help"><CircleHelp size={17}/><span>How to play</span></button></DialogTrigger>
@@ -116,7 +118,12 @@ function DailyGame({ day }: { day: string }) {
           <div><p className="dg-kicker dg-edition"><i/> {mode === 'practice' ? 'TRAINING GROUND' : 'THE DAILY CHALLENGE'}</p><h1>{mode === 'practice' ? 'Practice' : 'Daily Challenge'}<span>.</span></h1><p>{mode === 'practice' ? 'Try new conditions without changing your daily score.' : 'Seven shots. Same conditions for everyone.'}</p></div>
           <div className="dg-date"><CalendarDays size={16}/>{dayLabel(day)}<span>ET</span></div>
         </div>
-        {mode === 'score' ? <GoalScorecard day={day} results={results} practice={() => { setPracticeConditions(practiceShot()); setPracticeIndex(1); setMode('practice'); }}/> : (
+        {mode === 'score' ? (
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <GoalScorecard day={day} results={results} practice={() => { setPracticeConditions(practiceShot()); setPracticeIndex(1); setMode('practice'); }}/>
+            <GoalLeaderboard day={day} score={total}/>
+          </div>
+        ) : (
           <div className="dg-layout grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
             <section className="dg-game rounded-2xl" aria-label="Shooting game">
               <div className="dg-pitch-wrap">

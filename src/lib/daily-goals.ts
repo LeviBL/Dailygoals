@@ -11,20 +11,21 @@ export function challengeDay(now = new Date()) {
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
 export const dayLabel = (day: string) => new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(day));
-const profiles = [[12, 4], [15, 7], [18, 10], [21, 13], [24, 16], [27, 19], [30, 22]];
+const profiles = [[12, 14], [15, 23], [18, 32], [21, 41], [24, 50], [27, 60], [30, 74]];
 
-export const idealPower = (distance: number) => .4 + (distance - 12) * .019;
+export const effectiveDistance = (distance: number) => 12 + (distance - 12) * .85;
+export const idealPower = (distance: number) => .4 + (effectiveDistance(distance) - 12) * .019;
 export const powerWindow = .06;
-export const windDrift = ({ wind, distance }: Pick<Conditions, 'distance' | 'wind'>, power: number) => .4 * wind * (1.8 + distance * .212) * (1.16 - power * .36);
+export const windDrift = ({ wind, distance }: Pick<Conditions, 'distance' | 'wind'>, power: number) => (.4 / .621371) * wind * (1.8 + effectiveDistance(distance) * .212) * (1.16 - power * .36);
 
-export const distanceDrop = (distance: number) => (distance - 12) * 1.65;
+export const distanceDrop = (distance: number) => (effectiveDistance(distance) - 12) * 1.65;
 
 export const targetXAt = ({ x, travel }: Conditions, elapsed: number) => x + travel * Math.sin(elapsed / 2600 * 2 * Math.PI);
 
 function conditionsAt(index: number, random: () => number, direction: number, travel = 0): Conditions {
-  const [baseDistance, breeze] = profiles[index];
+  const [baseDistance, breezeTenthsMph] = profiles[index];
   const distance = baseDistance + Math.floor(random() * 3);
-  const wind = (breeze + Math.floor(random() * 3)) * direction;
+  const wind = (breezeTenthsMph + Math.floor(random() * 7)) * direction / 10;
   const drift = windDrift({ distance, wind }, idealPower(distance));
   const spread = 88 + index * 11;
   // Leave room for the target's full sweep inside the reachable aim range.
@@ -61,7 +62,7 @@ export function resolveShot(conditions: Conditions, horizontal: number, vertical
   const powerError = ideal - power;
   const lift = Math.sign(powerError) * Math.max(0, Math.abs(powerError) - powerWindow);
   const x = goal.left + horizontal * (goal.right - goal.left) + windDrift(conditions, power);
-  const y = Math.min(384, goal.top + vertical * (goal.bottom - goal.top) + distanceDrop(conditions.distance) + lift * (175 + conditions.distance * 3));
+  const y = Math.min(384, goal.top + vertical * (goal.bottom - goal.top) + distanceDrop(conditions.distance) + lift * (175 + effectiveDistance(conditions.distance) * 3));
   const short = power < ideal * .38;
   if (short || x < goal.left || x > goal.right || y < goal.top || y > goal.bottom) {
     return { kind: 'miss', points: 0, x, y: short ? Math.max(y, 326) : y };
