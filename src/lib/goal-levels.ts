@@ -1,7 +1,11 @@
 import { distanceDrop, goal, idealPower, windDrift, type Conditions, type ShotResult } from './daily-goals';
 
 export const levelCount = 30;
-export const levelGoal = (level: number) => 70 + Math.round((level - 1) * 8 / 5) * 5;
+export function levelGoal(level: number) {
+  const progress = (level - 1) / (levelCount - 1);
+  const increase = 630 * progress * (.55 + .45 * progress);
+  return 70 + Math.round(increase / 5) * 5;
+}
 
 export function levelShots(level: number): Conditions[] {
   let seed = Math.imul(level, 0x9e3779b1) >>> 0;
